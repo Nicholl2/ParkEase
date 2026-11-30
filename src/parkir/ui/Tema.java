@@ -1369,4 +1369,230 @@ public final class Tema {
     public static String waktu(LocalDateTime waktu) {
         return waktu == null ? "-" : waktu.format(FORMAT_WAKTU);
     }
+
+    // ====================================================== palet terang (login)
+
+    /** Latar putih untuk halaman bertema terang. */
+    public static final Color TERANG = new Color(0xFFFFFF);
+    /** Sage sebagai latar panel merek pada layar login. */
+    public static final Color SAGE = new Color(0xA4C6B8);
+    /** Hijau tua untuk aksen ilustrasi dan bidang kontras di atas sage. */
+    public static final Color HIJAU = new Color(0x2F5D50);
+    /** Merah burgundy untuk badan mobil pada ilustrasi. */
+    public static final Color BURGUNDY = new Color(0x8D2438);
+    /** Krem untuk jendela mobil dan garis pembatas. */
+    public static final Color KREM = new Color(0xF7F1E6);
+    /** Teks utama pada latar putih atau sage (kontras 12:1 dan 7:1). */
+    public static final Color TEKS_GELAP = new Color(0x22302B);
+    /** Teks sekunder pada latar putih (kontras 5,6:1). */
+    public static final Color TEKS_GELAP_2 = new Color(0x5C6A64);
+    /** Garis bawah input yang belum aktif. */
+    public static final Color GARIS = new Color(0xD5DDD9);
+    /** Turunan hijau tua untuk status tombol utama. */
+    public static final Color HIJAU_HOVER = new Color(0x264A40);
+    public static final Color HIJAU_TEKAN = new Color(0x1E3B33);
+    /** Tombol nonaktif pada tema terang. */
+    public static final Color CTA_MATI = new Color(0xC9CFCC);
+    /** Warna galat yang tetap lolos kontras di latar putih (6,4:1). */
+    public static final Color GALAT = new Color(0xB3261E);
+
+    /** Input tema terang dengan garis bawah saja. */
+    public static JTextField fieldGaris(int kolom) {
+        return new KotakGaris(kolom);
+    }
+
+    /** Password field tema terang dengan garis bawah saja. */
+    public static JPasswordField sandiGaris(int kolom) {
+        return new KotakSandiGaris(kolom);
+    }
+
+    private static void gayaGaris(JTextField field, Color warnaTeks) {
+        field.setOpaque(false);
+        field.setFont(FONT_BADAN.deriveFont(14f));
+        field.setForeground(warnaTeks);
+        field.setCaretColor(warnaTeks);
+        field.setSelectionColor(SAGE);
+        field.setSelectedTextColor(TEKS_GELAP);
+        field.setBorder(new EmptyBorder(7, 1, 7, 1));
+    }
+
+    /** Garis bawah yang menebal saat fokus dan memerah saat isian bermasalah. */
+    static void garisBawah(Graphics g, JComponent komponen) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        boolean fokus = komponen.hasFocus();
+        boolean galat = Boolean.TRUE.equals(komponen.getClientProperty("galat"));
+        int tebal = (fokus || galat) ? 2 : 1;
+        g2.setColor(galat ? GALAT : fokus ? TEKS_GELAP : GARIS);
+        g2.fillRect(0, komponen.getHeight() - tebal, komponen.getWidth(), tebal);
+        g2.dispose();
+    }
+
+    /** Menandai sebuah isian sedang galat agar garis bawahnya berwarna merah. */
+    public static void tandaiGalat(JTextField field, boolean galat) {
+        field.putClientProperty("galat", galat);
+        field.repaint();
+    }
+
+    /** Kotak centang minimalis dengan kotak membulat dan tanda centang sendiri. */
+    public static JCheckBox kotakCentang(String teks) {
+        JCheckBox kotak = new JCheckBox(teks);
+        kotak.setOpaque(false);
+        kotak.setFont(FONT_BADAN.deriveFont(12f));
+        kotak.setForeground(TEKS_GELAP_2);
+        kotak.setFocusPainted(false);
+        kotak.setIcon(new IkonKotak(false));
+        kotak.setSelectedIcon(new IkonKotak(true));
+        kotak.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        kotak.setBorder(new EmptyBorder(0, 0, 1, 0));
+        kotak.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                kotak.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TEKS_GELAP));
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                kotak.setBorder(new EmptyBorder(0, 0, 1, 0));
+            }
+        });
+        return kotak;
+    }
+
+    private static final class IkonKotak implements Icon {
+
+        private final boolean terisi;
+
+        IkonKotak(boolean terisi) {
+            this.terisi = terisi;
+        }
+
+        @Override
+        public int getIconWidth() {
+            return 17;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 17;
+        }
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(terisi ? HIJAU : TERANG);
+            g2.fillRoundRect(x, y, 14, 14, 5, 5);
+            g2.setColor(terisi ? HIJAU : new Color(0x93A39D));
+            g2.setStroke(new BasicStroke(1.3f));
+            g2.drawRoundRect(x, y, 14, 14, 5, 5);
+            if (terisi) {
+                g2.setColor(TERANG);
+                g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.drawLine(x + 4, y + 7, x + 6, y + 10);
+                g2.drawLine(x + 6, y + 10, x + 11, y + 4);
+            }
+            g2.dispose();
+        }
+    }
+
+    private static void pantauFokus(JComponent komponen) {
+        komponen.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                komponen.repaint();
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                komponen.repaint();
+            }
+        });
+    }
+
+    public static class KotakGaris extends JTextField {
+
+        private static final long serialVersionUID = 1L;
+
+        public KotakGaris(int kolom) {
+            super(kolom);
+            gayaGaris(this, TEKS_GELAP);
+            pantauFokus(this);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            garisBawah(g, this);
+        }
+    }
+
+    public static class KotakSandiGaris extends JPasswordField {
+
+        private static final long serialVersionUID = 1L;
+
+        public KotakSandiGaris(int kolom) {
+            super(kolom);
+            gayaGaris(this, TEKS_GELAP);
+            pantauFokus(this);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            garisBawah(g, this);
+        }
+    }
+
+    /** Tombol kapsul untuk halaman bertema terang. */
+    public static JButton tombolPil(String teks) {
+        return new TombolPil(teks);
+    }
+
+    public static class TombolPil extends JButton {
+
+        private static final long serialVersionUID = 1L;
+
+        public TombolPil(String teks) {
+            super(teks);
+            setUI(new BasicButtonUI());
+            setFont(FONT_TEBAL.deriveFont(13f));
+            setForeground(TERANG);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setOpaque(false);
+            setRolloverEnabled(true);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setBorder(new EmptyBorder(11, 28, 11, 28));
+            getModel().addChangeListener(e -> repaint());
+            addPropertyChangeListener("enabled", e -> perbaruiPenampilan());
+            pantauFokus(this);
+        }
+
+        private void perbaruiPenampilan() {
+            boolean aktif = isEnabled();
+            setForeground(aktif ? TERANG : new Color(0x6E7572));
+            setCursor(Cursor.getPredefinedCursor(aktif ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            Color isi = !isEnabled() ? CTA_MATI
+                    : getModel().isPressed() ? HIJAU_TEKAN
+                            : getModel().isRollover() ? HIJAU_HOVER : HIJAU;
+            int radius = getHeight();
+            g2.setColor(isi);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, radius, radius);
+            if (isFocusOwner()) {
+                g2.setColor(TERANG);
+                g2.setStroke(new BasicStroke(1.6f));
+                g2.drawRoundRect(3, 3, getWidth() - 7, getHeight() - 7, radius, radius);
+            }
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
 }
