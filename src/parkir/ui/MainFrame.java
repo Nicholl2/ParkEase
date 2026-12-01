@@ -22,7 +22,6 @@ import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
@@ -452,7 +451,7 @@ public class MainFrame extends JFrame {
     // ---------------------------------------------------------------- aksi
 
     private void logout() {
-        if (DialogKonfirmasi.tanya(this, "Keluar dari akun?",
+        if (DialogKartu.konfirmasi(this, "Keluar dari akun?",
                 "Anda akan keluar dari akun " + petugas.getNama() + ".", "Keluar")) {
             timerJam.stop();
             dispose();
@@ -461,7 +460,7 @@ public class MainFrame extends JFrame {
     }
 
     private void tutupAplikasi() {
-        if (DialogKonfirmasi.tanya(this, "Tutup aplikasi?",
+        if (DialogKartu.konfirmasi(this, "Tutup aplikasi?",
                 "Aplikasi Eparking akan ditutup. Pastikan semua transaksi sudah tersimpan.",
                 "Tutup")) {
             System.exit(0);
@@ -476,6 +475,6 @@ public class MainFrame extends JFrame {
                 Tugas Besar Pemrograman Berorientasi Objek.
                 Data tersimpan lokal pada data/parkir.db.
                 """;
-        JOptionPane.showMessageDialog(this, pesan, "Tentang Eparking", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.info(this, "Tentang Eparking", pesan);
     }
 }

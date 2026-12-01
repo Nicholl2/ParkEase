@@ -10,7 +10,6 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -220,7 +219,7 @@ public class SlotPanel extends JPanel implements MuatUlang {
             galat("Pilih slot yang akan dihapus.");
             return;
         }
-        if (!DialogKonfirmasi.bahaya(this, "Hapus slot?",
+        if (!DialogKartu.bahaya(this, "Hapus slot?",
                 "Slot " + txtNomor.getText().trim().toUpperCase()
                         + " akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
                 "Hapus")) {
@@ -251,10 +250,10 @@ public class SlotPanel extends JPanel implements MuatUlang {
     }
 
     private void info(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.sukses(this, "Berhasil", pesan);
     }
 
     private void galat(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Tidak dapat diproses", JOptionPane.WARNING_MESSAGE);
+        DialogKartu.galat(this, "Tidak dapat diproses", pesan);
     }
 }

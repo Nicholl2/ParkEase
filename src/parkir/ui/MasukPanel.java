@@ -15,7 +15,6 @@ import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.border.EmptyBorder;
@@ -219,19 +218,18 @@ public class MasukPanel extends JPanel implements MuatUlang {
 
     private void tampilkanTiket(Tiket tiket) {
         RincianBiaya rincian = tiket.hitungRincian();
-        JTextArea area = Tema.areaDialog("Kendaraan berhasil dicatat.\n\n"
-                + "Nomor tiket : " + tiket.getNomorTiket() + "\n"
+        String baris = "Nomor tiket : " + tiket.getNomorTiket() + "\n"
                 + "Slot        : " + tiket.getSlot().getNomor() + "\n"
                 + "Kendaraan   : " + tiket.getJenis().getLabel() + "\n"
                 + "Masuk       : " + Tema.waktu(tiket.getWaktuMasuk()) + "\n"
                 + "Estimasi    : " + Money.format(rincian.getTotal()) + " ("
-                + rincian.getDurasiJam() + " jam)\n\n"
-                + "Serahkan nomor tiket ini kepada pengendara.");
+                + Tema.bersatuan(rincian.getDurasiJam(), "jam") + ")";
 
-        JOptionPane.showMessageDialog(this, area, "Tiket Parkir", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.rincian(this, "Tiket Parkir", "Kendaraan berhasil dicatat.", baris,
+                "Serahkan nomor tiket ini kepada pengendara.");
     }
 
     private void galat(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Tidak dapat diproses", JOptionPane.WARNING_MESSAGE);
+        DialogKartu.galat(this, "Tidak dapat diproses", pesan);
     }
 }

@@ -11,11 +11,9 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 
@@ -196,7 +194,7 @@ public class RiwayatPanel extends JPanel implements MuatUlang {
             return;
         }
         Tiket tiket = data.get(baris);
-        JTextArea area = Tema.areaDialog("Nomor tiket   : " + tiket.getNomorTiket() + "\n"
+        String rincian = "Nomor tiket   : " + tiket.getNomorTiket() + "\n"
                 + "Slot          : " + tiket.getSlot().getNomor() + "\n"
                 + "Kendaraan     : " + tiket.getJenis().getLabel() + "\n"
                 + "Masuk         : " + Tema.waktu(tiket.getWaktuMasuk()) + "\n"
@@ -208,11 +206,11 @@ public class RiwayatPanel extends JPanel implements MuatUlang {
                 + "Total         : " + Money.format(tiket.getTotal()) + "\n"
                 + "Status        : " + tiket.getStatus().getLabel() + "\n"
                 + "Petugas masuk : " + text(tiket.getPetugasMasukNama()) + "\n"
-                + "Petugas selesai: " + text(tiket.getPetugasSelesaiNama()) + "\n"
+                + "Petugas selesai: " + text(tiket.getPetugasSelesaiNama())
                 + (tiket.getAlasanPembatalan() == null ? ""
-                        : "Alasan batal  : " + tiket.getAlasanPembatalan() + "\n"));
+                        : "\nAlasan batal  : " + tiket.getAlasanPembatalan());
 
-        JOptionPane.showMessageDialog(this, area, "Detail Transaksi", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.rincian(this, "Detail Transaksi", null, rincian, null);
     }
 
     private String text(String nilai) {
@@ -241,8 +239,8 @@ public class RiwayatPanel extends JPanel implements MuatUlang {
         }
         try {
             frame.parkir().unduhBukti(tiket, tujuan);
-            JOptionPane.showMessageDialog(this, "Bukti transaksi disimpan di:\n" + tujuan.toAbsolutePath(),
-                    "Unduh Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            DialogKartu.sukses(this, "Unduh Berhasil",
+                    "Bukti transaksi disimpan di:\n" + tujuan.toAbsolutePath());
         } catch (ValidasiException e) {
             galat(e.getMessage());
         } catch (DataAccessException e) {
@@ -251,6 +249,6 @@ public class RiwayatPanel extends JPanel implements MuatUlang {
     }
 
     private void galat(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Tidak dapat diproses", JOptionPane.WARNING_MESSAGE);
+        DialogKartu.galat(this, "Tidak dapat diproses", pesan);
     }
 }
