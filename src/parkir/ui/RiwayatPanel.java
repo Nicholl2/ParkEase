@@ -39,7 +39,7 @@ public class RiwayatPanel extends JPanel implements MuatUlang {
     private final JButton btnCari = Tema.utama("Cari");
     private final JButton btnReset = Tema.kedua("Reset");
     private final JButton btnUnduh = Tema.kedua("Unduh Bukti");
-    private final JLabel lblInfo = Tema.kecil("");
+    private final JLabel lblInfo = Tema.keteranganTabel("");
 
     private final JTable tabel = Tema.tabel("Nomor Tiket", "Slot", "Jenis", "Masuk", "Keluar",
             "Durasi", "Total", "Status", "Petugas");

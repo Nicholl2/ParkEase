@@ -50,8 +50,8 @@ public class MasukPanel extends JPanel implements MuatUlang {
 
         Tema.gayaCek(cbOtomatis);
 
-        add(buatFormulir(), BorderLayout.CENTER);
-        add(buatPanelTarif(), BorderLayout.EAST);
+        add(Tema.rapatAtas(buatFormulir()), BorderLayout.CENTER);
+        add(Tema.rapatAtas(buatPanelTarif(), 320), BorderLayout.EAST);
         Tema.gayaCombo(cbJenis);
         Tema.gayaCombo(cbSlot);
         pasangAksi();
@@ -113,7 +113,6 @@ public class MasukPanel extends JPanel implements MuatUlang {
 
     private JPanel buatPanelTarif() {
         JPanel kartu = Tema.kartu();
-        kartu.setPreferredSize(new Dimension(320, 0));
         kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
 
         JLabel judul = Tema.subjudul("Tarif berlaku");

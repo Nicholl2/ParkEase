@@ -26,8 +26,8 @@ public class DashboardPanel extends JPanel implements MuatUlang {
 
     private final MainFrame frame;
 
-    private final JLabel nilaiMotor = Tema.angka("0 / 0");
-    private final JLabel nilaiMobil = Tema.angka("0 / 0");
+    private final JLabel nilaiMotor = Tema.angka("0/0");
+    private final JLabel nilaiMobil = Tema.angka("0/0");
     private final JLabel nilaiAktif = Tema.angka("0");
     private final JLabel nilaiPendapatan = Tema.angka("Rp0");
     private final JTable tabel = Tema.tabel("Nomor Tiket", "Slot", "Jenis", "Masuk", "Durasi", "Estimasi");
@@ -46,7 +46,7 @@ public class DashboardPanel extends JPanel implements MuatUlang {
         statistik.add(Tema.kartuStatistik("Motor terisi", nilaiMotor, "dari total slot motor"));
         statistik.add(Tema.kartuStatistik("Mobil terisi", nilaiMobil, "dari total slot mobil"));
         statistik.add(Tema.kartuStatistik("Tiket aktif", nilaiAktif, "kendaraan di dalam area"));
-        statistik.add(Tema.kartuStatistik("Pendapatan hari ini", nilaiPendapatan, "tiket selesai hari ini"));
+        statistik.add(Tema.kartuStatistik("Pendapatan", nilaiPendapatan, "tiket selesai hari ini"));
         add(statistik, BorderLayout.NORTH);
 
         JPanel bawah = Tema.kartu();
@@ -74,8 +74,8 @@ public class DashboardPanel extends JPanel implements MuatUlang {
             Map<JenisKendaraan, int[]> rekap = frame.parkir().kapasitas();
             int[] motor = rekap.getOrDefault(JenisKendaraan.MOTOR, new int[] { 0, 0 });
             int[] mobil = rekap.getOrDefault(JenisKendaraan.MOBIL, new int[] { 0, 0 });
-            nilaiMotor.setText(motor[0] + " / " + motor[1]);
-            nilaiMobil.setText(mobil[0] + " / " + mobil[1]);
+            nilaiMotor.setText(motor[0] + "/" + motor[1]);
+            nilaiMobil.setText(mobil[0] + "/" + mobil[1]);
 
             List<Tiket> aktif = frame.parkir().daftarAktif();
             nilaiAktif.setText(String.valueOf(aktif.size()));

@@ -3,9 +3,6 @@ package parkir.ui;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -18,6 +15,8 @@ import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
+import javax.swing.border.EmptyBorder;
 
 import parkir.exception.DataAccessException;
 import parkir.exception.ValidasiException;
@@ -62,8 +61,8 @@ public class KeluarPanel extends JPanel implements MuatUlang {
         lblTotal.setForeground(Tema.SUKSES);
         lblTotalBayar.setForeground(Tema.SUKSES);
 
-        add(buatPanelKiri(), BorderLayout.CENTER);
-        add(buatPanelBayar(), BorderLayout.EAST);
+        add(Tema.rapatAtas(buatPanelKiri()), BorderLayout.CENTER);
+        add(Tema.rapatAtas(buatPanelBayar(), 320), BorderLayout.EAST);
         Tema.gayaCombo(cbMetode);
         pasangAksi();
         bersihkan();
@@ -112,57 +111,69 @@ public class KeluarPanel extends JPanel implements MuatUlang {
     }
 
     private JPanel buatDetail() {
-        JPanel detail = new JPanel(new GridBagLayout());
+        JPanel detail = new JPanel();
         detail.setOpaque(false);
-        GridBagConstraints gbc = new GridBagConstraints();
+        detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));
 
-        tambahDetail(detail, gbc, 0, "Slot", lblSlot);
-        tambahDetail(detail, gbc, 1, "Jenis kendaraan", lblJenis);
-        tambahDetail(detail, gbc, 2, "Waktu masuk", lblMasuk);
-        tambahDetail(detail, gbc, 3, "Durasi", lblDurasi);
-        tambahDetail(detail, gbc, 4, "Tarif dasar", lblTarifDasar);
-        tambahDetail(detail, gbc, 5, "Denda overstay", lblDendaOverstay);
-        tambahDetail(detail, gbc, 6, "Denda tiket hilang", lblDendaHilang);
+        detail.add(barisDetail("Slot", lblSlot));
+        detail.add(barisDetail("Jenis kendaraan", lblJenis));
+        detail.add(barisDetail("Waktu masuk", lblMasuk));
+        detail.add(barisDetail("Durasi", lblDurasi));
+        detail.add(barisDetail("Tarif dasar", lblTarifDasar));
+        detail.add(barisDetail("Denda overstay", lblDendaOverstay));
+        detail.add(barisDetail("Denda tiket hilang", lblDendaHilang));
 
-        gbc.gridx = 0;
-        gbc.gridy = 7;
-        gbc.weightx = 0;
-        gbc.weighty = 1;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        gbc.insets = new Insets(14, 0, 0, 18);
-        detail.add(Tema.kecil("TOTAL"), gbc);
-
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(8, 0, 0, 0);
-        detail.add(lblTotal, gbc);
+        detail.add(Box.createVerticalStrut(2));
+        detail.add(garisPemisah());
+        detail.add(Box.createVerticalStrut(12));
+        detail.add(barisTotal());
+        detail.add(Box.createVerticalGlue());
         return detail;
     }
 
-    private void tambahDetail(JPanel panel, GridBagConstraints gbc, int baris, String label, JLabel nilai) {
-        gbc.gridy = baris;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        gbc.weighty = 0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(0, 0, 8, 18);
+    /**
+     * Satu baris rincian: label di kiri, nilai rata kanan seperti struk.
+     */
+    private JPanel barisDetail(String label, JLabel nilai) {
+        JPanel baris = new JPanel(new BorderLayout(16, 0));
+        baris.setOpaque(false);
+        baris.setAlignmentX(LEFT_ALIGNMENT);
+        baris.setBorder(new EmptyBorder(0, 0, 11, 0));
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+
         JLabel kunci = Tema.teks(label);
         kunci.setForeground(Tema.TEXT_SEKUNDER);
-        panel.add(kunci, gbc);
+        baris.add(kunci, BorderLayout.WEST);
 
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(0, 0, 8, 0);
-        panel.add(nilai, gbc);
+        nilai.setHorizontalAlignment(SwingConstants.RIGHT);
+        baris.add(nilai, BorderLayout.EAST);
+        return baris;
+    }
+
+    private JPanel barisTotal() {
+        JPanel baris = new JPanel(new BorderLayout(16, 0));
+        baris.setOpaque(false);
+        baris.setAlignmentX(LEFT_ALIGNMENT);
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+
+        baris.add(Tema.labelKapital("Total"), BorderLayout.WEST);
+        lblTotal.setHorizontalAlignment(SwingConstants.RIGHT);
+        baris.add(lblTotal, BorderLayout.EAST);
+        return baris;
+    }
+
+    private JPanel garisPemisah() {
+        JPanel garis = new JPanel();
+        garis.setOpaque(true);
+        garis.setBackground(Tema.BORDER);
+        garis.setAlignmentX(LEFT_ALIGNMENT);
+        garis.setPreferredSize(new Dimension(0, 1));
+        garis.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        return garis;
     }
 
     private JPanel buatPanelBayar() {
         JPanel kartu = Tema.kartu();
-        kartu.setPreferredSize(new Dimension(320, 0));
         kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
 
         JLabel judul = Tema.subjudul("Pembayaran");

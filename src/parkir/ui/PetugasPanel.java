@@ -30,7 +30,7 @@ public class PetugasPanel extends JPanel implements MuatUlang {
     private final MainFrame frame;
 
     private final JTable tabel = Tema.tabel("Nama", "Username");
-    private final JLabel lblInfo = Tema.kecil("");
+    private final JLabel lblInfo = Tema.keteranganTabel("");
 
     private final JTextField txtNama = Tema.field(14);
     private final JTextField txtUsername = Tema.field(14);

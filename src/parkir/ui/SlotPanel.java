@@ -34,7 +34,7 @@ public class SlotPanel extends JPanel implements MuatUlang {
 
     private final JTextField txtCari = Tema.field(16);
     private final JTable tabel = Tema.tabel("Nomor", "Jenis", "Status");
-    private final JLabel lblInfo = Tema.kecil("");
+    private final JLabel lblInfo = Tema.keteranganTabel("");
 
     private final JTextField txtNomor = Tema.field(14);
     private final JComboBox<JenisKendaraan> cbJenis = new JComboBox<>(JenisKendaraan.values());

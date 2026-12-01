@@ -106,10 +106,10 @@ public class LoginFrame extends JFrame {
         isi.add(judul2);
         isi.add(Box.createVerticalStrut(14));
 
-        JLabel keterangan = new JLabel("<html><div style='text-align:center'>"
+        JLabel keterangan = new JLabel("<html><center>"
                 + "Kelola akses kendaraan, pantau lahan parkir,<br>"
                 + "dan proses transaksi dalam satu platform<br>"
-                + "yang cepat dan aman.</div></html>", SwingConstants.CENTER);
+                + "yang cepat dan aman.</center></html>", SwingConstants.CENTER);
         keterangan.setFont(Tema.FONT_BADAN.deriveFont(13f));
         keterangan.setForeground(Tema.TEKS_GELAP);
         keterangan.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -229,7 +229,7 @@ public class LoginFrame extends JFrame {
 
     private JLabel label(String teks) {
         JLabel label = new JLabel(teks);
-        label.setFont(Tema.FONT_BADAN.deriveFont(11.5f));
+        label.setFont(Tema.FONT_BADAN.deriveFont(12f));
         label.setForeground(Tema.TEKS_GELAP_2);
         return label;
     }
@@ -244,7 +244,7 @@ public class LoginFrame extends JFrame {
     private JButton tombolLupa() {
         JButton lupa = new JButton("Lupa kata sandi?");
         lupa.setUI(new BasicButtonUI());
-        lupa.setFont(Tema.FONT_BADAN.deriveFont(11.5f));
+        lupa.setFont(Tema.FONT_BADAN.deriveFont(12f));
         lupa.setForeground(Tema.TEKS_GELAP_2);
         lupa.setContentAreaFilled(false);
         lupa.setBorderPainted(false);

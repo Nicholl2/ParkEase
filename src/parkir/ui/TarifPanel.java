@@ -16,6 +16,8 @@ import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
+import javax.swing.border.EmptyBorder;
 
 import parkir.exception.DataAccessException;
 import parkir.exception.ValidasiException;
@@ -49,7 +51,7 @@ public class TarifPanel extends JPanel implements MuatUlang {
         Tema.gayaSpinner(spBatas);
 
         add(buatPemilih(), BorderLayout.NORTH);
-        add(buatFormulir(), BorderLayout.CENTER);
+        add(Tema.rapatAtas(buatFormulir()), BorderLayout.CENTER);
         pasangAksi();
     }
 
@@ -72,7 +74,6 @@ public class TarifPanel extends JPanel implements MuatUlang {
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setOpaque(false);
-        form.setPreferredSize(new Dimension(440, 0));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -96,6 +97,8 @@ public class TarifPanel extends JPanel implements MuatUlang {
         gbc.insets = new Insets(8, 0, 0, 0);
         form.add(btnSimpan, gbc);
 
+        // Lebar tetap agar kolom isian seragam, tinggi mengikuti jumlah baris.
+        form.setPreferredSize(new Dimension(440, form.getPreferredSize().height));
         kartu.add(form, BorderLayout.WEST);
         kartu.add(buatPenjelasan(), BorderLayout.CENTER);
         return kartu;
@@ -109,22 +112,59 @@ public class TarifPanel extends JPanel implements MuatUlang {
         JLabel judul = Tema.subjudul("Cara perhitungan");
         judul.setAlignmentX(LEFT_ALIGNMENT);
         panel.add(judul);
-        panel.add(Box.createVerticalStrut(10));
+        panel.add(Box.createVerticalStrut(14));
 
-        JLabel teks = new JLabel("<html><div style='width:300px'>"
-                + "Durasi dibulatkan ke atas per jam dan minimal satu jam.<br><br>"
-                + "Setelah melewati batas jam reguler, tarif dasar berhenti bertambah "
-                + "dan denda overstay dikenakan satu kali.<br><br>"
-                + "Tiket hilang menambah denda tiket hilang.<br><br>"
-                + "<b>Perubahan tarif hanya berlaku untuk tiket baru.</b> "
-                + "Tiket yang masih aktif memakai tarif saat kendaraan masuk."
-                + "</div></html>");
-        teks.setFont(Tema.FONT_BADAN);
-        teks.setForeground(Tema.MUTED);
-        teks.setAlignmentX(LEFT_ALIGNMENT);
-        panel.add(teks);
+        panel.add(butir("Pembulatan durasi",
+                "Dibulatkan ke atas per jam, minimal 1 jam."));
+        panel.add(butir("Batas jam reguler",
+                "Tarif dasar berhenti bertambah setelah batas,",
+                "denda overstay dikenakan satu kali."));
+        panel.add(butir("Tiket hilang",
+                "Dikenakan denda tiket hilang."));
+        panel.add(butir("Perubahan tarif",
+                "Hanya berlaku untuk tiket baru. Tiket aktif",
+                "tetap memakai tarif saat kendaraan masuk."));
+
         panel.add(Box.createVerticalGlue());
         return panel;
+    }
+
+    /**
+     * Satu aturan berbutir: judul pendek diikuti keterangan satu atau dua baris.
+     * Sengaja memakai label biasa, bukan HTML, karena jendela HTML Swing
+     * menghapus spasi ketika teksnya lebih lebar daripada kolom kartu.
+     */
+    private JPanel butir(String judul, String... keterangan) {
+        JPanel baris = new JPanel(new BorderLayout(10, 0));
+        baris.setOpaque(false);
+        baris.setAlignmentX(LEFT_ALIGNMENT);
+        baris.setBorder(new EmptyBorder(0, 0, 18, 0));
+
+        JLabel tanda = new JLabel("•");
+        tanda.setFont(Tema.FONT_BADAN.deriveFont(15f));
+        tanda.setForeground(Tema.PRIMARY);
+        tanda.setVerticalAlignment(SwingConstants.TOP);
+        baris.add(tanda, BorderLayout.WEST);
+
+        JPanel isi = new JPanel();
+        isi.setOpaque(false);
+        isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
+
+        JLabel nama = new JLabel(judul);
+        nama.setFont(Tema.FONT_BADAN.deriveFont(java.awt.Font.BOLD, 12f));
+        nama.setForeground(Tema.TEXT);
+        nama.setAlignmentX(LEFT_ALIGNMENT);
+        isi.add(nama);
+        isi.add(Box.createVerticalStrut(3));
+
+        for (String kalimat : keterangan) {
+            JLabel ket = Tema.kecil(kalimat);
+            ket.setAlignmentX(LEFT_ALIGNMENT);
+            isi.add(ket);
+        }
+
+        baris.add(isi, BorderLayout.CENTER);
+        return baris;
     }
 
     // ---------------------------------------------------------------- aksi
