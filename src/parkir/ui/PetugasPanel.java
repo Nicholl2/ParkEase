@@ -9,7 +9,6 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
@@ -30,7 +29,7 @@ public class PetugasPanel extends JPanel implements MuatUlang {
     private final MainFrame frame;
 
     private final JTable tabel = Tema.tabel("Nama", "Username");
-    private final JLabel lblInfo = Tema.kecil("");
+    private final JLabel lblInfo = Tema.keteranganTabel("");
 
     private final JTextField txtNama = Tema.field(14);
     private final JTextField txtUsername = Tema.field(14);
@@ -193,10 +192,10 @@ public class PetugasPanel extends JPanel implements MuatUlang {
             galat("Isi password baru terlebih dahulu.");
             return;
         }
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Reset password untuk " + txtUsername.getText().trim() + "?",
-                "Konfirmasi Reset Password", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (pilih != JOptionPane.YES_OPTION) {
+        if (!DialogKartu.konfirmasi(this, "Reset password?",
+                "Password akun " + txtUsername.getText().trim()
+                        + " akan diganti dengan password baru.",
+                "Reset")) {
             return;
         }
         try {
@@ -215,10 +214,10 @@ public class PetugasPanel extends JPanel implements MuatUlang {
             galat("Pilih petugas yang akan dihapus.");
             return;
         }
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Hapus petugas " + txtNama.getText().trim() + "?\nTindakan ini tidak dapat dibatalkan.",
-                "Konfirmasi Hapus Petugas", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (pilih != JOptionPane.YES_OPTION) {
+        if (!DialogKartu.bahaya(this, "Hapus petugas?",
+                "Petugas " + txtNama.getText().trim()
+                        + " akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
+                "Hapus")) {
             return;
         }
         try {
@@ -241,10 +240,10 @@ public class PetugasPanel extends JPanel implements MuatUlang {
     }
 
     private void info(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.sukses(this, "Berhasil", pesan);
     }
 
     private void galat(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Tidak dapat diproses", JOptionPane.WARNING_MESSAGE);
+        DialogKartu.galat(this, "Tidak dapat diproses", pesan);
     }
 }

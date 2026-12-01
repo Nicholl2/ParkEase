@@ -22,7 +22,6 @@ import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
@@ -57,7 +56,7 @@ public class MainFrame extends JFrame {
     public static final String SLOT = "Slot Parkir";
     public static final String PETUGAS = "Petugas";
     public static final String TARIF = "Tarif & Denda";
-    public static final String DEMO = "Mode Demo";
+    public static final String DEMO = "Pengontrol Waktu Sistem";
 
     private final Petugas petugas;
     private final ParkirService parkir = new ParkirService();
@@ -83,7 +82,7 @@ public class MainFrame extends JFrame {
 
         setTitle("Eparking — Manajemen Parkir");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(1080, 680));
+        setMinimumSize(new Dimension(1080, 720));
         setSize(1280, 820);
         setLocationRelativeTo(null);
         setBackground(Tema.BG);
@@ -96,9 +95,13 @@ public class MainFrame extends JFrame {
 
         JPanel akar = Tema.latar();
         akar.add(buatSidebar(), BorderLayout.WEST);
-        akar.add(buatKepala(), BorderLayout.NORTH);
-        akar.add(isi, BorderLayout.CENTER);
-        akar.add(buatStatusBar(), BorderLayout.SOUTH);
+
+        JPanel utama = new JPanel(new BorderLayout());
+        utama.setOpaque(false);
+        utama.add(buatKepala(), BorderLayout.NORTH);
+        utama.add(isi, BorderLayout.CENTER);
+        utama.add(buatStatusBar(), BorderLayout.SOUTH);
+        akar.add(utama, BorderLayout.CENTER);
         setContentPane(akar);
 
         timerJam = new Timer(30_000, e -> perbaruiJam());
@@ -138,23 +141,33 @@ public class MainFrame extends JFrame {
 
     private void daftarkanHalaman() {
         daftar(DASHBOARD, "Ringkasan operasional parkir hari ini.", new DashboardPanel(this));
-        daftar(MASUK, "Catat kendaraan yang baru masuk dan dapatkan nomor tiket.", new MasukPanel(this));
-        daftar(KELUAR, "Cari tiket aktif, hitung biaya, lalu proses pembayaran.", new KeluarPanel(this));
+        daftar(MASUK, "Catat kendaraan yang baru masuk dan dapatkan nomor tiket.", new MasukPanel(this), true);
+        daftar(KELUAR, "Pilih kendaraan aktif, periksa biaya, lalu proses pembayaran.", new KeluarPanel(this), true);
         daftar(RIWAYAT, "Telusuri transaksi selesai, dibatalkan, maupun yang masih aktif.", new RiwayatPanel(this));
         daftar(SLOT, "Kelola data slot parkir: tambah, ubah, dan hapus.", new SlotPanel(this));
         daftar(PETUGAS, "Kelola akun petugas dan reset password.", new PetugasPanel(this));
-        daftar(TARIF, "Atur tarif dan denda per jenis kendaraan.", new TarifPanel(this));
-        daftar(DEMO, "Majukan jam aplikasi untuk menguji overstay tanpa menunggu.", new ModeDemoPanel(this));
+        daftar(TARIF, "Atur tarif dan denda per jenis kendaraan.", new TarifPanel(this), true);
+        daftar(DEMO, "Majukan jam aplikasi untuk menguji overstay tanpa menunggu.",
+                new ModeDemoPanel(this), true);
     }
 
     private void daftar(String kunci, String subjudul, JComponent panel) {
+        daftar(kunci, subjudul, panel, false);
+    }
+
+    /**
+     * Mendaftarkan halaman. Halaman formulir dibungkus area gulir agar isinya
+     * tetap terjangkau saat jendela diperkecil; halaman bertabel tidak, karena
+     * tabelnya sudah menggulir sendiri.
+     */
+    private void daftar(String kunci, String subjudul, JComponent panel, boolean bolehGulir) {
         halaman.put(kunci, panel);
         keterangan.put(kunci, subjudul);
 
         JPanel bungkus = new JPanel(new BorderLayout());
         bungkus.setOpaque(false);
-        bungkus.setBorder(new EmptyBorder(20, 24, 20, 24));
-        bungkus.add(panel, BorderLayout.CENTER);
+        bungkus.setBorder(new EmptyBorder(16, 24, 16, 24));
+        bungkus.add(bolehGulir ? Tema.gulirHalaman(panel) : panel, BorderLayout.CENTER);
         isi.add(bungkus, kunci);
     }
 
@@ -182,18 +195,20 @@ public class MainFrame extends JFrame {
 
     private JPanel buatSidebar() {
         JPanel sidebar = new JPanel();
-        sidebar.setBackground(Tema.BG_GELAP);
+        sidebar.setBackground(Tema.SIDEBAR);
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
         sidebar.setPreferredSize(new Dimension(248, 0));
         sidebar.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(0, 0, 0, 1, Tema.BORDER),
-                new EmptyBorder(24, 16, 20, 16)));
+                new MatteBorder(0, 0, 0, 1, new Color(0x8F, 0xB3, 0xA6)),
+                new EmptyBorder(22, 14, 18, 14)));
 
         sidebar.add(buatMerek());
-        sidebar.add(Box.createVerticalStrut(26));
+        sidebar.add(Box.createVerticalStrut(22));
+
+        sidebar.add(labelGrup("RINGKASAN"));
+        sidebar.add(tombolNav(DASHBOARD, "Dashboard"));
 
         sidebar.add(labelGrup("TRANSAKSI"));
-        sidebar.add(tombolNav(DASHBOARD, "Dashboard"));
         sidebar.add(tombolNav(MASUK, "Kendaraan Masuk"));
         sidebar.add(tombolNav(KELUAR, "Kendaraan Keluar"));
         sidebar.add(tombolNav(RIWAYAT, "Riwayat Transaksi"));
@@ -204,13 +219,14 @@ public class MainFrame extends JFrame {
         sidebar.add(tombolNav(TARIF, "Tarif & Denda"));
 
         sidebar.add(labelGrup("ALAT"));
-        sidebar.add(tombolNav(DEMO, "Mode Demo"));
+        sidebar.add(tombolNav(DEMO, "Pengontrol Waktu"));
 
         sidebar.add(Box.createVerticalGlue());
 
-        JLabel versi = new JLabel("v1.0 · Tugas Besar PBO");
+        JLabel versi = new JLabel("Eparking v1.0");
         versi.setFont(Tema.FONT_LABEL_KECIL);
-        versi.setForeground(new Color(0x6E, 0x7D, 0x99));
+        versi.setForeground(Tema.SIDEBAR_REDUP);
+        versi.setBorder(new EmptyBorder(0, 0, 0, 8));
         versi.setAlignmentX(LEFT_ALIGNMENT);
         sidebar.add(versi);
 
@@ -231,12 +247,12 @@ public class MainFrame extends JFrame {
 
         JLabel nama = new JLabel("Eparking");
         nama.setFont(Tema.FONT_JUDUL.deriveFont(19f));
-        nama.setForeground(Tema.TEXT);
+        nama.setForeground(Tema.SIDEBAR_TEKS);
         nama.setAlignmentX(LEFT_ALIGNMENT);
 
         JLabel sub = new JLabel("Manajemen Parkir");
         sub.setFont(Tema.FONT_KECIL);
-        sub.setForeground(Tema.TEXT_SEKUNDER);
+        sub.setForeground(Tema.SIDEBAR_REDUP);
         sub.setAlignmentX(LEFT_ALIGNMENT);
 
         teks.add(nama);
@@ -248,27 +264,41 @@ public class MainFrame extends JFrame {
     private JLabel labelGrup(String teks) {
         JLabel label = new JLabel(Tema.renggang(teks));
         label.setFont(Tema.FONT_LABEL_KECIL);
-        label.setForeground(new Color(0x78, 0x88, 0xA8));
+        label.setForeground(Tema.SIDEBAR_REDUP);
         label.setAlignmentX(LEFT_ALIGNMENT);
-        label.setBorder(new EmptyBorder(16, 14, 7, 0));
+        label.setBorder(new EmptyBorder(18, 14, 7, 8));
         return label;
     }
 
     private JButton tombolNav(String kunci, String teks) {
-        Tema.TombolNav tombol = new Tema.TombolNav(teks);
+        Tema.TombolNav tombol = new Tema.TombolNav(teks, Tema.ikonNav(ikon(kunci)));
         tombol.addActionListener(e -> tampilkan(kunci));
         navTombol.put(kunci, tombol);
         return tombol;
+    }
+
+    private String ikon(String kunci) {
+        return switch (kunci) {
+            case DASHBOARD -> "dashboard";
+            case MASUK -> "masuk";
+            case KELUAR -> "keluar";
+            case RIWAYAT -> "riwayat";
+            case SLOT -> "slot";
+            case PETUGAS -> "petugas";
+            case TARIF -> "tarif";
+            default -> "demo";
+        };
     }
 
     // -------------------------------------------------------------- kepala
 
     private JPanel buatKepala() {
         JPanel kepala = new JPanel(new BorderLayout(12, 0));
-        kepala.setOpaque(false);
+        kepala.setBackground(Tema.KARTU);
+        kepala.setOpaque(true);
         kepala.setBorder(BorderFactory.createCompoundBorder(
                 new MatteBorder(0, 0, 1, 0, Tema.BORDER),
-                new EmptyBorder(16, 26, 16, 26)));
+                new EmptyBorder(14, 26, 14, 26)));
 
         JPanel kiri = new JPanel();
         kiri.setOpaque(false);
@@ -327,10 +357,11 @@ public class MainFrame extends JFrame {
     private JMenuBar buatMenu() {
         JMenuBar bar = new JMenuBar();
         bar.setUI(new javax.swing.plaf.basic.BasicMenuBarUI());
-        bar.setBackground(Tema.BG_GELAP);
+        bar.setBackground(Tema.SIDEBAR);
+        bar.setOpaque(true);
         bar.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(0, 0, 1, 0, Tema.BORDER),
-                new EmptyBorder(5, 10, 5, 10)));
+                new MatteBorder(0, 0, 1, 0, new Color(0x8F, 0xB3, 0xA6)),
+                new EmptyBorder(4, 12, 4, 12)));
 
         JMenu berkas = menu("Berkas");
         JMenuItem dashboard = menuItem("Dashboard", KeyEvent.VK_D, e -> tampilkan(DASHBOARD));
@@ -364,9 +395,9 @@ public class MainFrame extends JFrame {
     }
 
     private JMenu menu(String teks) {
-        JMenu menu = new JMenu(teks);
+        JMenu menu = new JMenu(teks.replace(" ", "\u2002"));
         menu.setFont(Tema.FONT_BADAN);
-        menu.setForeground(Tema.TEXT_SEKUNDER);
+        menu.setForeground(Tema.SIDEBAR_TEKS);
         menu.setOpaque(false);
         menu.setBorder(new EmptyBorder(4, 10, 4, 10));
         return menu;
@@ -376,7 +407,7 @@ public class MainFrame extends JFrame {
         JMenuItem item = new JMenuItem(teks);
         item.setFont(Tema.FONT_BADAN);
         item.setForeground(Tema.TEXT);
-        item.setBackground(Tema.PANEL_GELAP);
+        item.setBackground(Tema.KARTU);
         item.setOpaque(true);
         item.setBorder(new EmptyBorder(6, 12, 6, 12));
         if (tombolPintas != 0) {
@@ -390,7 +421,8 @@ public class MainFrame extends JFrame {
 
     private JPanel buatStatusBar() {
         JPanel bar = new JPanel(new BorderLayout());
-        bar.setOpaque(false);
+        bar.setBackground(Tema.BG_PEKAT);
+        bar.setOpaque(true);
         bar.setBorder(BorderFactory.createCompoundBorder(
                 new MatteBorder(1, 0, 0, 0, Tema.BORDER),
                 new EmptyBorder(9, 26, 9, 26)));
@@ -419,10 +451,8 @@ public class MainFrame extends JFrame {
     // ---------------------------------------------------------------- aksi
 
     private void logout() {
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Keluar dari akun " + petugas.getNama() + "?",
-                "Konfirmasi Logout", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (pilih == JOptionPane.YES_OPTION) {
+        if (DialogKartu.konfirmasi(this, "Keluar dari akun?",
+                "Anda akan keluar dari akun " + petugas.getNama() + ".", "Keluar")) {
             timerJam.stop();
             dispose();
             new LoginFrame().setVisible(true);
@@ -430,10 +460,9 @@ public class MainFrame extends JFrame {
     }
 
     private void tutupAplikasi() {
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Tutup aplikasi Eparking?", "Konfirmasi",
-                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (pilih == JOptionPane.YES_OPTION) {
+        if (DialogKartu.konfirmasi(this, "Tutup aplikasi?",
+                "Aplikasi Eparking akan ditutup. Pastikan semua transaksi sudah tersimpan.",
+                "Tutup")) {
             System.exit(0);
         }
     }
@@ -446,6 +475,6 @@ public class MainFrame extends JFrame {
                 Tugas Besar Pemrograman Berorientasi Objek.
                 Data tersimpan lokal pada data/parkir.db.
                 """;
-        JOptionPane.showMessageDialog(this, pesan, "Tentang Eparking", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.info(this, "Tentang Eparking", pesan);
     }
 }

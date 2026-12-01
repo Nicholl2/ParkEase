@@ -9,7 +9,6 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.JTextArea;
@@ -41,8 +40,8 @@ public class ModeDemoPanel extends JPanel implements MuatUlang {
         Tema.gayaSpinner(spOffset);
         lblSekarang.setForeground(Tema.CYAN);
 
-        add(buatPanelUtama(), BorderLayout.CENTER);
-        add(buatPanelPanduan(), BorderLayout.EAST);
+        add(Tema.rapatAtas(buatPanelUtama()), BorderLayout.CENTER);
+        add(Tema.rapatAtas(buatPanelPanduan(), 330), BorderLayout.EAST);
         pasangAksi();
     }
 
@@ -94,7 +93,6 @@ public class ModeDemoPanel extends JPanel implements MuatUlang {
 
     private JPanel buatPanelPanduan() {
         JPanel kartu = Tema.kartu();
-        kartu.setPreferredSize(new Dimension(330, 0));
         kartu.setLayout(new BoxLayout(kartu, BoxLayout.Y_AXIS));
 
         JLabel judul = Tema.subjudul("Skenario demo overstay");
@@ -135,9 +133,9 @@ public class ModeDemoPanel extends JPanel implements MuatUlang {
 
     private void segarkanWaktu() {
         lblSekarang.setText(Tema.waktu(Jam.sekarang()));
-        lblSistem.setText("<html><div style='width:420px'>Waktu sistem saat ini: "
+        lblSistem.setText("Waktu sistem saat ini: "
                 + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"))
-                + " · offset " + Jam.getOffsetJam() + " jam</div></html>");
+                + " · offset " + Tema.bersatuan(Jam.getOffsetJam(), "jam"));
         frame.segarkanWaktu();
     }
 
@@ -145,16 +143,16 @@ public class ModeDemoPanel extends JPanel implements MuatUlang {
         int jam = ((Number) spOffset.getValue()).intValue();
         Jam.setOffsetJam(jam);
         segarkanWaktu();
-        JOptionPane.showMessageDialog(this,
-                "Waktu aplikasi dimajukan " + jam + " jam.\nSekarang: " + Tema.waktu(Jam.sekarang()),
-                "Waktu Diperbarui", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.info(this, "Waktu Diperbarui",
+                "Waktu aplikasi dimajukan " + Tema.bersatuan(jam, "jam")
+                        + ".\nSekarang: " + Tema.waktu(Jam.sekarang()));
     }
 
     private void reset() {
         Jam.setOffsetJam(0);
         spOffset.setValue(0);
         segarkanWaktu();
-        JOptionPane.showMessageDialog(this, "Waktu aplikasi kembali ke jam sistem.",
-                "Waktu Direset", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.info(this, "Waktu Direset",
+                "Waktu aplikasi kembali ke jam sistem.");
     }
 }

@@ -16,6 +16,7 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
 import java.awt.LayoutManager;
+import java.awt.Polygon;
 import java.awt.RadialGradientPaint;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
@@ -42,9 +43,11 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.JToggleButton;
 import javax.swing.ListCellRenderer;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
@@ -54,6 +57,7 @@ import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.plaf.basic.BasicSpinnerUI;
+import javax.swing.plaf.basic.BasicToggleButtonUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -63,8 +67,8 @@ import parkir.exception.ValidasiException;
 /**
  * Tema visual dan komponen bersama untuk seluruh layar.
  *
- * <p>Mengikuti bahasa desain "ParkEase": latar navy gelap, kartu kaca
- * transparan dengan sudut membulat, aksen biru, serta tipografi Plus Jakarta
+ * <p>Mengikuti bahasa desain "ParkEase" versi terang: konten putih, kartu putih
+ * bergaris tipis, sidebar sage, aksen hijau tua, serta tipografi Plus Jakarta
  * Sans (body) dan Inter (label kapital). Semua warna, radius, dan gaya
  * komponen dikumpulkan di sini agar tampilan konsisten antar layar.</p>
  */
@@ -72,46 +76,60 @@ public final class Tema {
 
     // ------------------------------------------------------------ palet
 
-    /** Latar aplikasi. */
-    public static final Color BG = new Color(0x0B1220);
-    /** Varian latar lebih gelap (sidebar, menu). */
-    public static final Color BG_GELAP = new Color(0x0A0F19);
-    /** Varian latar paling pekat. */
-    public static final Color BG_PEKAT = new Color(0x060810);
-    /** Panel gelap transparan (input, popup). */
-    public static final Color PANEL_GELAP = new Color(0x0F1622);
+    /**
+     * Palet terang: konten putih, kartu putih bergaris tipis, dan aksen hijau
+     * sage yang sama dengan panel merek di layar login.
+     */
+
+    /** Latar konten aplikasi. */
+    public static final Color BG = new Color(0xFFFFFF);
+    /** Latar sidebar: sage, senada dengan panel kiri layar login. */
+    public static final Color BG_GELAP = new Color(0xA4C6B8);
+    /** Permukaan paling redup (status bar). */
+    public static final Color BG_PEKAT = new Color(0xFAFBFA);
+    /** Latar isian dan permukaan alternatif. */
+    public static final Color PANEL_GELAP = new Color(0xF7F9F8);
     /** Permukaan kartu utama. */
-    public static final Color KARTU = new Color(0x16203A);
+    public static final Color KARTU = new Color(0xFFFFFF);
     /** Permukaan kartu sekunder (header tabel). */
-    public static final Color KARTU_2 = new Color(0x1B2434);
+    public static final Color KARTU_2 = new Color(0xF5F8F6);
     /** Garis/border tipis. */
-    public static final Color BORDER = new Color(0x26334F);
+    public static final Color BORDER = new Color(0xE2E8E5);
     /** Teks primer. */
-    public static final Color TEXT = new Color(0xF2F6FF);
+    public static final Color TEXT = new Color(0x1F2A26);
     /** Teks sekunder. */
-    public static final Color TEXT_SEKUNDER = new Color(0xB7C2D6);
+    public static final Color TEXT_SEKUNDER = new Color(0x44514C);
     /** Teks keterangan. */
-    public static final Color MUTED = new Color(0xA6B2C6);
-    /** Aksen biru. */
-    public static final Color PRIMARY = new Color(0x1856FF);
-    public static final Color PRIMARY_HOVER = new Color(0x4C7DFF);
-    public static final Color PRIMARY_TEKAN = new Color(0x1244CC);
-    /** Aksen status. */
-    public static final Color SUKSES = new Color(0x07CA6B);
-    public static final Color PERINGATAN = new Color(0xF59E0B);
-    public static final Color UNGU = new Color(0xA855F7);
-    public static final Color CYAN = new Color(0x22D3EE);
-    /** Nada galat turunan agar pesan kesalahan tetap terbaca di latar gelap. */
-    public static final Color DANGER = new Color(0xF87171);
-    /** Latar baris terpilih (biru aksen di atas navy). */
-    public static final Color SELEKSI = new Color(0x1C3B6E);
+    public static final Color MUTED = new Color(0x6B7A73);
+    /** Aksen utama: hijau tua Eparking. */
+    public static final Color PRIMARY = new Color(0x2F5D50);
+    public static final Color PRIMARY_HOVER = new Color(0x3C7364);
+    public static final Color PRIMARY_TEKAN = new Color(0x244A40);
+    /** Aksen status yang tetap lolos kontras di atas putih. */
+    public static final Color SUKSES = new Color(0x16794C);
+    public static final Color PERINGATAN = new Color(0xB45309);
+    public static final Color UNGU = new Color(0x6D28D9);
+    public static final Color CYAN = new Color(0x0E7490);
+    public static final Color DANGER = new Color(0xB3261E);
+
+    // Lingkaran ikon pastel untuk dialog kartu.
+    public static final Color PASTEL_HIJAU = new Color(0xE4F1EA);
+    public static final Color PASTEL_TEAL = new Color(0xE2F0F3);
+    public static final Color PASTEL_KUNING = new Color(0xFCF2DF);
+    public static final Color PASTEL_MERAH = new Color(0xFBE8E6);
+
+    /** Latar baris terpilih (sage muda). */
+    public static final Color SELEKSI = new Color(0xE4EFE9);
 
     // Nama lama tetap dipertahankan agar panel lain tidak perlu diubah total.
     public static final Color SURFACE = KARTU;
     public static final Color SIDEBAR = BG_GELAP;
-    public static final Color SIDEBAR_HOVER = KARTU;
+    public static final Color SIDEBAR_HOVER = new Color(0xB7D3C7);
+    public static final Color SIDEBAR_AKTIF = new Color(0xFFFFFF);
+    public static final Color SIDEBAR_TEKS = new Color(0x22302B);
+    public static final Color SIDEBAR_REDUP = new Color(0x33544A);
     public static final Color PRIMARY_TERANG = SELEKSI;
-    public static final Color BARIS_GANJIL = PANEL_GELAP;
+    public static final Color BARIS_GANJIL = new Color(0xFBFCFB);
 
     public static final int RADIUS_INPUT = 8;
     public static final int RADIUS_KARTU = 12;
@@ -154,13 +172,13 @@ public final class Tema {
     public static final Font FONT_SUBJUDUL = badan(16f, 600);
     public static final Font FONT_BADAN = badan(13f, 400);
     public static final Font FONT_TEBAL = badan(13f, 600);
-    public static final Font FONT_KECIL = badan(11.5f, 400);
+    public static final Font FONT_KECIL = badan(12f, 400);
     public static final Font FONT_ANGKA = badan(28f, 700);
     public static final Font FONT_MONO = fontMono();
-    public static final Font FONT_NAV = badan(13.5f, 500);
+    public static final Font FONT_NAV = badan(14f, 500);
     /** Label kapital Inter semibold dengan spasi huruf. */
-    public static final Font FONT_LABEL = label(10.5f, 600);
-    public static final Font FONT_LABEL_KECIL = label(9.5f, 600);
+    public static final Font FONT_LABEL = label(11f, 600);
+    public static final Font FONT_LABEL_KECIL = label(10f, 600);
     public static final Font FONT_BADGE = badan(11f, 600);
 
     public static final DateTimeFormatter FORMAT_WAKTU = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
@@ -211,16 +229,9 @@ public final class Tema {
     }
 
     private static Font label(float ukuran, int bobot) {
-        Font dasar = switch (bobot) {
-            case 500 -> LABEL_MED;
-            case 600 -> LABEL_SEMI;
-            case 700 -> LABEL_BOLD;
-            default -> LABEL_REG;
-        };
-        if (dasar != null) {
-            return dasar.deriveFont(ukuran);
-        }
-        return new Font(FAMILI_LABEL, bobot >= 600 ? Font.BOLD : Font.PLAIN, 1).deriveFont(ukuran);
+        // Label kapital memakai Plus Jakarta Sans yang sama dengan layar login
+        // agar tipografi seluruh aplikasi konsisten.
+        return badan(ukuran, bobot >= 600 ? 600 : 500);
     }
 
     private static Font fontMono() {
@@ -228,6 +239,15 @@ public final class Tema {
                 GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
         String nama = tersedia.contains("Consolas") ? "Consolas" : Font.MONOSPACED;
         return new Font(nama, Font.PLAIN, 13);
+    }
+
+    /**
+     * Angka dengan satuan. Spasi biasa pada Plus Jakarta Sans sangat sempit
+     * (sekitar 2 px di 13 px) sehingga angka dan satuan tampak menempel;
+     * di sini dipakai en spasi agar tetap terbaca.
+     */
+    public static String bersatuan(long nilai, String satuan) {
+        return nilai + "\u2002" + satuan;
     }
 
     /** Menambahkan spasi huruf tipis agar label kapital terasa seperti desain. */
@@ -305,13 +325,13 @@ public final class Tema {
         UIManager.put("TextArea.selectionForeground", TEXT);
         UIManager.put("Table.selectionBackground", SELEKSI);
         UIManager.put("Table.selectionForeground", TEXT);
-        UIManager.put("Menu.selectionBackground", KARTU_2);
+        UIManager.put("Menu.selectionBackground", SELEKSI);
         UIManager.put("Menu.selectionForeground", TEXT);
-        UIManager.put("MenuItem.selectionBackground", KARTU_2);
+        UIManager.put("MenuItem.selectionBackground", SELEKSI);
         UIManager.put("MenuItem.selectionForeground", TEXT);
-        UIManager.put("MenuBar.background", BG_GELAP);
+        UIManager.put("MenuBar.background", KARTU);
         UIManager.put("MenuBar.foreground", TEXT_SEKUNDER);
-        UIManager.put("Menu.background", BG_GELAP);
+        UIManager.put("Menu.background", KARTU);
         UIManager.put("Menu.foreground", TEXT_SEKUNDER);
         UIManager.put("MenuItem.background", PANEL_GELAP);
         UIManager.put("MenuItem.foreground", TEXT);
@@ -358,11 +378,21 @@ public final class Tema {
         return label;
     }
 
+    /** Keterangan di bawah tabel; diberi jarak atas agar tidak menempel. */
+    public static JLabel keteranganTabel(String teks) {
+        JLabel label = kecil(teks);
+        label.setBorder(new EmptyBorder(10, 0, 0, 0));
+        return label;
+    }
+
     /** Label section kapital Inter semibold dengan spasi huruf. */
     public static JLabel labelKapital(String teks) {
         JLabel label = new JLabel(renggang(teks == null ? "" : teks.toUpperCase()));
         label.setFont(FONT_LABEL);
         label.setForeground(MUTED);
+        // Sisa 6 px memberi ruang bagi spasi huruf yang digambar lebih lebar
+        // daripada perkiraan FontMetrics.
+        label.setBorder(new EmptyBorder(0, 0, 0, 6));
         return label;
     }
 
@@ -403,26 +433,7 @@ public final class Tema {
         return areaBungkus(teks, lebar, FONT_BADAN, TEXT_SEKUNDER);
     }
 
-    /**
-     * Badan teks untuk dialog (tiket, struk, detail transaksi).
-     *
-     * <p>Metal LAF memberi latar putih dan teks gelap bawaan pada
-     * {@code JTextArea}; tanpa warna eksplisit teksnya hilang di atas kartu
-     * navy pada {@code JOptionPane}. Area ini transparan dan memakai teks
-     * primer yang sama dengan komponen lain.</p>
-     */
-    public static javax.swing.JTextArea areaDialog(String teks) {
-        javax.swing.JTextArea area = new javax.swing.JTextArea(teks);
-        area.setEditable(false);
-        area.setFocusable(false);
-        area.setOpaque(false);
-        area.setFont(FONT_MONO);
-        area.setForeground(TEXT);
-        area.setBorder(null);
-        area.setMargin(new Insets(0, 0, 0, 0));
-        return area;
-    }
-
+    /** Area teks transparan yang membungkus kata pada lebar tertentu. */
     private static javax.swing.JTextArea areaBungkus(String teks, int lebar, Font font, Color warna) {
         javax.swing.JTextArea area = new javax.swing.JTextArea(teks);
         area.setEditable(false);
@@ -477,7 +488,7 @@ public final class Tema {
         field.setFont(FONT_BADAN);
         field.setForeground(TEXT);
         field.setCaretColor(TEXT);
-        field.setSelectionColor(PRIMARY);
+        field.setSelectionColor(SELEKSI);
         field.setSelectedTextColor(TEXT);
         // Latar digambar oleh paintComponent kotak; border hanya garis tepi.
         field.setBorder(new BorderBulat(null, BORDER, RADIUS_INPUT, new Insets(9, 12, 9, 12)));
@@ -487,7 +498,7 @@ public final class Tema {
     static void latarBulat(Graphics g, JComponent komponen) {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setColor(PANEL_GELAP);
+        g2.setColor(KARTU);
         g2.fillRoundRect(0, 0, komponen.getWidth() - 1, komponen.getHeight() - 1,
                 RADIUS_INPUT, RADIUS_INPUT);
         g2.dispose();
@@ -528,18 +539,68 @@ public final class Tema {
     // ----------------------------------------------------------- tombol
 
     public static JButton utama(String teks) {
-        return new Tombol(teks, PRIMARY, PRIMARY_HOVER, PRIMARY_TEKAN, null, TEXT);
+        return new Tombol(teks, PRIMARY, PRIMARY_HOVER, PRIMARY_TEKAN, null, Color.WHITE);
     }
 
     public static JButton kedua(String teks) {
-        return new Tombol(teks, new Color(0, 0, 0, 0), KARTU_2, new Color(0x20, 0x2B, 0x45),
-                BORDER, TEXT_SEKUNDER);
+        return new Tombol(teks, KARTU, PANEL_GELAP, KARTU_2, BORDER, TEXT_SEKUNDER);
     }
 
     public static JButton bahaya(String teks) {
-        return new Tombol(teks, new Color(0, 0, 0, 0),
-                new Color(0xF5, 0x9E, 0x0B, 28), new Color(0xF5, 0x9E, 0x0B, 46),
-                new Color(0xF5, 0x9E, 0x0B, 120), PERINGATAN);
+        return new Tombol(teks, new Color(0xB3, 0x26, 0x1E, 0),
+                new Color(0xB3, 0x26, 0x1E, 22), new Color(0xB3, 0x26, 0x1E, 40),
+                new Color(0xB3, 0x26, 0x1E, 110), DANGER);
+    }
+
+    /** Tombol utama merah pejal untuk tindakan merusak (hapus, batalkan). */
+    public static JButton bahayaPejal(String teks) {
+        return new Tombol(teks, DANGER, new Color(0x97, 0x1F, 0x19),
+                new Color(0x7C, 0x19, 0x14), null, Color.WHITE);
+    }
+
+    /** Tombol pilihan untuk segmen dua opsi, mis. Tunai / QRIS. */
+    public static JToggleButton pilihan(String teks) {
+        return new TombolPilihan(teks);
+    }
+
+    /** Tombol pilihan: terisi hijau saat aktif, bergaris saat tidak. */
+    public static class TombolPilihan extends JToggleButton {
+
+        private static final long serialVersionUID = 1L;
+
+        TombolPilihan(String teks) {
+            super(teks);
+            setUI(new BasicToggleButtonUI());
+            setFont(FONT_TEBAL);
+            setForeground(TEXT_SEKUNDER);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setOpaque(false);
+            setRolloverEnabled(true);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setBorder(new EmptyBorder(9, 12, 9, 12));
+            getModel().addChangeListener(e -> repaint());
+            pantauFokus(this);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            boolean terpilih = isSelected();
+            Color latar = terpilih ? PRIMARY
+                    : getModel().isRollover() ? PANEL_GELAP : KARTU;
+            g2.setColor(latar);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, RADIUS_INPUT, RADIUS_INPUT);
+            if (!terpilih) {
+                g2.setColor(BORDER);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, RADIUS_INPUT, RADIUS_INPUT);
+            }
+            g2.dispose();
+            setForeground(terpilih ? Color.WHITE : TEXT_SEKUNDER);
+            super.paintComponent(g);
+        }
     }
 
     /** Tombol dengan sudut membulat, isi berlapis, dan status hover. */
@@ -577,7 +638,7 @@ public final class Tema {
 
         private void perbaruiWarna() {
             boolean aktif = isEnabled();
-            setForeground(aktif ? teksWarna : new Color(0x7C, 0x8A, 0xA6));
+            setForeground(aktif ? teksWarna : new Color(0x9A, 0xA8, 0xA3));
             setCursor(Cursor.getPredefinedCursor(aktif ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
         }
 
@@ -587,7 +648,7 @@ public final class Tema {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             Color latar = isi;
             if (!isEnabled()) {
-                latar = new Color(0x14, 0x1B, 0x2D);
+                latar = new Color(0xED, 0xF1, 0xEF);
             } else if (getModel().isPressed()) {
                 latar = isiTekan;
             } else if (getModel().isRollover()) {
@@ -597,7 +658,7 @@ public final class Tema {
                 g2.setColor(latar);
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, RADIUS_INPUT, RADIUS_INPUT);
             }
-            Color tepi = isEnabled() ? garis : new Color(0x22, 0x2C, 0x44);
+            Color tepi = isEnabled() ? garis : BORDER;
             if (tepi != null) {
                 g2.setColor(tepi);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, RADIUS_INPUT, RADIUS_INPUT);
@@ -607,7 +668,90 @@ public final class Tema {
         }
     }
 
-    /** Item navigasi sidebar berupa pil; aktif berarti terisi aksen biru. */
+    /** Ikon garis 16 px untuk item sidebar, warnanya mengikuti teks tombol. */
+    public static Icon ikonNav(String jenis) {
+        return new IkonNav(jenis);
+    }
+
+    private static final class IkonNav implements Icon {
+
+        private final String jenis;
+
+        IkonNav(String jenis) {
+            this.jenis = jenis;
+        }
+
+        @Override
+        public int getIconWidth() {
+            return 16;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 16;
+        }
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.translate(x, y);
+            g2.setColor(c == null || c.getForeground() == null ? SIDEBAR_TEKS : c.getForeground());
+            g2.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            switch (jenis) {
+                case "dashboard" -> {
+                    for (int ix = 0; ix < 2; ix++) {
+                        for (int iy = 0; iy < 2; iy++) {
+                            g2.drawRoundRect(1 + ix * 8, 1 + iy * 8, 6, 6, 2, 2);
+                        }
+                    }
+                }
+                case "masuk" -> {
+                    g2.drawLine(8, 1, 8, 9);
+                    g2.drawLine(4, 6, 8, 10);
+                    g2.drawLine(12, 6, 8, 10);
+                    g2.drawLine(2, 14, 14, 14);
+                }
+                case "keluar" -> {
+                    g2.drawLine(8, 10, 8, 2);
+                    g2.drawLine(4, 6, 8, 2);
+                    g2.drawLine(12, 6, 8, 2);
+                    g2.drawLine(2, 14, 14, 14);
+                }
+                case "riwayat" -> {
+                    g2.drawOval(2, 2, 12, 12);
+                    g2.drawLine(8, 4, 8, 8);
+                    g2.drawLine(8, 8, 11, 10);
+                }
+                case "slot" -> {
+                    for (int ix = 0; ix < 3; ix++) {
+                        g2.drawRoundRect(1 + ix * 5, 2, 4, 5, 1, 1);
+                        g2.drawRoundRect(1 + ix * 5, 9, 4, 5, 1, 1);
+                    }
+                }
+                case "petugas" -> {
+                    g2.drawOval(5, 1, 6, 6);
+                    g2.drawArc(2, 8, 12, 10, 20, 140);
+                    g2.drawLine(2, 15, 14, 15);
+                }
+                case "tarif" -> {
+                    g2.drawRoundRect(1, 5, 14, 9, 2, 2);
+                    g2.drawLine(4, 9, 12, 9);
+                    g2.drawLine(4, 12, 9, 12);
+                }
+                case "demo" -> {
+                    // kilat: simbol mempercepat waktu pada mode demo
+                    Polygon kilat = new Polygon(new int[] { 9, 4, 7, 6, 12, 8 },
+                            new int[] { 1, 9, 9, 15, 7, 7 }, 6);
+                    g2.fillPolygon(kilat);
+                }
+                default -> g2.drawOval(2, 2, 12, 12);
+            }
+            g2.dispose();
+        }
+    }
+
+    /** Item navigasi sidebar berupa pil; aktif berarti terisi putih. */
     public static class TombolNav extends JButton {
 
         private static final long serialVersionUID = 1L;
@@ -615,7 +759,12 @@ public final class Tema {
         private boolean aktif;
 
         public TombolNav(String teks) {
-            super(teks);
+            this(teks, null);
+        }
+
+        public TombolNav(String teks, Icon ikon) {
+            // Spasi Plus Jakarta Sans sangat sempit; en-space menjaga keterbacaan.
+            super(teks == null ? "" : teks.replace(" ", "\u2002"));
             setUI(new BasicButtonUI());
             setContentAreaFilled(false);
             setBorderPainted(false);
@@ -624,18 +773,22 @@ public final class Tema {
             setRolloverEnabled(true);
             setHorizontalAlignment(SwingConstants.LEFT);
             setFont(FONT_NAV);
-            setForeground(TEXT_SEKUNDER);
+            setForeground(SIDEBAR_TEKS);
             setBorder(new EmptyBorder(9, 14, 9, 14));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
             setAlignmentX(Component.LEFT_ALIGNMENT);
+            if (ikon != null) {
+                setIcon(ikon);
+                setIconTextGap(10);
+            }
             getModel().addChangeListener(e -> repaint());
         }
 
         public void setAktif(boolean aktif) {
             this.aktif = aktif;
-            setForeground(aktif ? TEXT : TEXT_SEKUNDER);
-            setFont(aktif ? badan(13.5f, 600) : FONT_NAV);
+            setForeground(aktif ? SIDEBAR_TEKS : SIDEBAR_TEKS);
+            setFont(aktif ? badan(14f, 600) : FONT_NAV);
             repaint();
         }
 
@@ -644,10 +797,10 @@ public final class Tema {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             if (aktif) {
-                g2.setColor(PRIMARY);
+                g2.setColor(SIDEBAR_AKTIF);
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, RADIUS_INPUT, RADIUS_INPUT);
             } else if (getModel().isRollover()) {
-                g2.setColor(KARTU);
+                g2.setColor(SIDEBAR_HOVER);
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, RADIUS_INPUT, RADIUS_INPUT);
             }
             g2.dispose();
@@ -657,22 +810,40 @@ public final class Tema {
 
     // ------------------------------------------------------------ panel
 
-    /** Kartu kaca dengan sudut membulat, garis tipis, dan padding dalam. */
+    /** Kartu putih dengan garis tipis dan padding dalam. */
     public static JPanel kartu() {
-        return new Kartu(RADIUS_KARTU, new Color(0x16, 0x20, 0x3A, 0xEE), BORDER, new Insets(18, 20, 18, 20));
+        return new Kartu(RADIUS_KARTU, KARTU, BORDER, new Insets(18, 20, 18, 20));
     }
 
     /** Kartu besar untuk formulir utama (radius 16). */
     public static JPanel kartuBesar() {
-        return new Kartu(RADIUS_PANEL, new Color(0x16, 0x20, 0x3A, 0xF2), BORDER, new Insets(26, 28, 26, 28));
+        return new Kartu(RADIUS_PANEL, KARTU, BORDER, new Insets(26, 28, 26, 28));
     }
 
     /** Kotak kecil di dalam kartu (mis. petunjuk bantuan). */
     public static JPanel panelLembut() {
-        return new Kartu(10, new Color(0x0F, 0x16, 0x22, 0xC0), BORDER, new Insets(12, 14, 12, 14));
+        return new Kartu(10, PANEL_GELAP, BORDER, new Insets(12, 14, 12, 14));
     }
 
-    /** Panel berlatar gradien navy dengan cahaya biru/ungu lembut. */
+    /**
+     * Membungkus kartu agar tingginya mengikuti isi, bukan memenuhi sisa layar.
+     * Dipakai pada halaman formulir supaya tidak menyisakan ruang kosong besar.
+     */
+    public static JPanel rapatAtas(Component isi) {
+        JPanel wadah = new JPanel(new java.awt.BorderLayout());
+        wadah.setOpaque(false);
+        wadah.add(isi, java.awt.BorderLayout.NORTH);
+        return wadah;
+    }
+
+    /** Varian di atas dengan lebar tetap, untuk kartu samping. */
+    public static JPanel rapatAtas(Component isi, int lebar) {
+        JPanel wadah = rapatAtas(isi);
+        wadah.setPreferredSize(new Dimension(lebar, wadah.getPreferredSize().height));
+        return wadah;
+    }
+
+    /** Latar aplikasi: putih bersih dengan sapuan sage sangat tipis di sudut. */
     public static class Latar extends JPanel {
 
         private static final long serialVersionUID = 1L;
@@ -693,21 +864,14 @@ public final class Tema {
             int h = getHeight();
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            g2.setPaint(new GradientPaint(0, 0, BG_GELAP, w, h, BG));
+            g2.setColor(BG);
             g2.fillRect(0, 0, w, h);
-            cahaya(g2, w * 0.82f, h * 0.10f, Math.max(w, h) * 0.55f, new Color(0x18, 0x56, 0xFF, 46));
-            cahaya(g2, w * 0.10f, h * 0.90f, Math.max(w, h) * 0.50f, new Color(0xA8, 0x55, 0xF7, 32));
-            cahaya(g2, w * 0.55f, h * 0.02f, Math.max(w, h) * 0.35f, new Color(0x22, 0xD3, 0xEE, 18));
+            g2.setPaint(new RadialGradientPaint(new Point2D.Float(w * 0.02f, h * 0.02f),
+                    Math.max(w, h) * 0.45f, new float[] { 0f, 1f },
+                    new Color[] { new Color(0xA4, 0xC6, 0xB8, 26),
+                            new Color(0xA4, 0xC6, 0xB8, 0) }));
+            g2.fillRect(0, 0, w, h);
             g2.dispose();
-            // Sengaja tidak memanggil super.paintComponent agar gradien tidak ditimpa.
-        }
-
-        private void cahaya(Graphics2D g2, float cx, float cy, float radius, Color warna) {
-            g2.setPaint(new RadialGradientPaint(new Point2D.Float(cx, cy), Math.max(radius, 1f),
-                    new float[] { 0f, 1f },
-                    new Color[] { warna,
-                            new Color(warna.getRed(), warna.getGreen(), warna.getBlue(), 0) }));
-            g2.fillRect(0, 0, getWidth(), getHeight());
         }
     }
 
@@ -746,13 +910,11 @@ public final class Tema {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             for (int i = 3; i >= 1; i--) {
-                g2.setColor(new Color(0, 0, 0, 9 + i * 4));
-                g2.fillRoundRect(i, i + 2, w - i * 2 - 1, h - i * 2 - 1, radius + i * 2, radius + i * 2);
+                g2.setColor(new Color(31, 42, 38, 4 + i * 3));
+                g2.fillRoundRect(i, i + 1, w - i * 2 - 1, h - i * 2 - 1, radius + i * 2, radius + i * 2);
             }
             g2.setColor(isi);
             g2.fillRoundRect(0, 0, w - 1, h - 1, radius, radius);
-            g2.setColor(new Color(255, 255, 255, 16));
-            g2.drawLine(radius / 2, 1, w - radius / 2, 1);
             g2.setColor(garis);
             g2.drawRoundRect(0, 0, w - 1, h - 1, radius, radius);
             g2.dispose();
@@ -760,8 +922,7 @@ public final class Tema {
     }
 
     public static JPanel kartuStatistik(String judul, JLabel nilai, String catatan) {
-        JPanel panel = new Kartu(RADIUS_KARTU, new Color(0x16, 0x20, 0x3A, 0xEE), BORDER,
-                new Insets(16, 18, 16, 18));
+        JPanel panel = new Kartu(RADIUS_KARTU, KARTU, BORDER, new Insets(16, 18, 16, 18));
         panel.setLayout(new java.awt.BorderLayout(0, 6));
         panel.add(labelKapital(judul), java.awt.BorderLayout.NORTH);
         nilai.setFont(FONT_ANGKA);
@@ -851,7 +1012,7 @@ public final class Tema {
         return tabel;
     }
 
-    /** Renderer baris tabel: selang-seling navy, teks terang. */
+    /** Renderer baris tabel: selang-seling putih dan abu sangat muda. */
     public static class RenderBaris extends DefaultTableCellRenderer {
 
         private static final long serialVersionUID = 1L;
@@ -867,7 +1028,7 @@ public final class Tema {
                 setBackground(SELEKSI);
                 setForeground(TEXT);
             } else {
-                setBackground(baris % 2 == 0 ? KARTU : PANEL_GELAP);
+                setBackground(baris % 2 == 0 ? KARTU : BARIS_GANJIL);
                 setForeground(TEXT);
             }
             return this;
@@ -907,7 +1068,7 @@ public final class Tema {
         ((DefaultTableModel) tabel.getModel()).setRowCount(0);
     }
 
-    /** Membungkus komponen (biasanya tabel) dengan scroll bertema gelap. */
+    /** Membungkus komponen (biasanya tabel) dengan scroll tipis bertema terang. */
     public static JScrollPane gulir(Component isi) {
         JScrollPane scroll = new JScrollPane(isi);
         scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -916,7 +1077,7 @@ public final class Tema {
         scroll.getViewport().setBackground(KARTU);
         scroll.setBackground(KARTU);
         for (JScrollBar bar : new JScrollBar[] { scroll.getVerticalScrollBar(), scroll.getHorizontalScrollBar() }) {
-            bar.setUI(new ScrollGelap());
+            bar.setUI(new GulirTipis());
             bar.setOpaque(false);
             bar.setBorder(null);
             bar.setUnitIncrement(16);
@@ -926,12 +1087,32 @@ public final class Tema {
         return scroll;
     }
 
-    /** Scrollbar tipis bertema gelap tanpa tombol panah. */
-    public static class ScrollGelap extends BasicScrollBarUI {
+    /**
+     * Membungkus halaman formulir agar tetap dapat dijangkau ketika jendela
+     * diperkecil. Halaman bertabel tidak memakai ini karena tabel sudah
+     * punya area gulir sendiri.
+     */
+    public static JScrollPane gulirHalaman(Component isi) {
+        JScrollPane scroll = new JScrollPane(isi,
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        JScrollBar bar = scroll.getVerticalScrollBar();
+        bar.setUI(new GulirTipis());
+        bar.setOpaque(false);
+        bar.setBorder(null);
+        bar.setUnitIncrement(16);
+        bar.setPreferredSize(new Dimension(10, 0));
+        return scroll;
+    }
 
+    /** Scrollbar tipis bertema terang tanpa tombol panah. */
+    public static class GulirTipis extends BasicScrollBarUI {
         @Override
         protected void configureScrollBarColors() {
-            thumbColor = new Color(0x27, 0x34, 0x51);
+            thumbColor = new Color(0xC7, 0xD3, 0xCE);
             trackColor = new Color(0, 0, 0, 0);
         }
 
@@ -968,7 +1149,7 @@ public final class Tema {
             }
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(isThumbRollover() ? new Color(0x3A, 0x4B, 0x70) : new Color(0x27, 0x34, 0x51));
+            g2.setColor(isThumbRollover() ? new Color(0xAE, 0xBC, 0xB6) : new Color(0xC7, 0xD3, 0xCE));
             int lebar = Math.min(r.width - 4, 7);
             int x = r.x + (r.width - lebar) / 2;
             g2.fillRoundRect(x, r.y + 2, lebar, Math.max(r.height - 4, 8), lebar, lebar);
@@ -984,7 +1165,7 @@ public final class Tema {
 
     // ---------------------------------------------------- komponen lain
 
-    /** Menyelaraskan JFileChooser bawaan Swing dengan tema gelap. */
+    /** Menyelaraskan JFileChooser bawaan Swing dengan tema terang. */
     public static void gayaPemilihBerkas(javax.swing.JFileChooser chooser) {
         chooser.setBackground(KARTU);
         chooser.setForeground(TEXT);
@@ -1001,7 +1182,7 @@ public final class Tema {
             field.setBackground(PANEL_GELAP);
             field.setForeground(TEXT);
             field.setCaretColor(TEXT);
-            field.setSelectionColor(PRIMARY);
+            field.setSelectionColor(SELEKSI);
             field.setSelectedTextColor(TEXT);
             field.setBorder(new BorderBulat(null, BORDER, RADIUS_INPUT, new Insets(6, 8, 6, 8)));
         } else if (komponen instanceof javax.swing.JToggleButton) {
@@ -1025,9 +1206,9 @@ public final class Tema {
             ((JLabel) komponen).setForeground(TEXT);
         } else if (komponen instanceof JList) {
             JList<?> daftar = (JList<?>) komponen;
-            daftar.setBackground(PANEL_GELAP);
+            daftar.setBackground(KARTU);
             daftar.setForeground(TEXT);
-            daftar.setSelectionBackground(PRIMARY);
+            daftar.setSelectionBackground(SELEKSI);
             daftar.setSelectionForeground(TEXT);
         } else if (komponen instanceof JScrollPane) {
             JScrollPane scroll = (JScrollPane) komponen;
@@ -1035,7 +1216,7 @@ public final class Tema {
             scroll.getViewport().setBackground(PANEL_GELAP);
         } else if (komponen instanceof JScrollBar) {
             JScrollBar bar = (JScrollBar) komponen;
-            bar.setUI(new ScrollGelap());
+            bar.setUI(new GulirTipis());
             bar.setOpaque(false);
             bar.setBorder(null);
         } else if (komponen instanceof JComponent) {
@@ -1048,25 +1229,25 @@ public final class Tema {
         }
     }
 
-    /** Gaya combo box gelap dengan panah datar. */
+    /** Gaya combo box terang dengan panah datar. */
     public static void gayaCombo(JComboBox<?> combo) {
         combo.setOpaque(false);
         combo.setFont(FONT_BADAN);
         combo.setForeground(TEXT);
-        combo.setBackground(PANEL_GELAP);
+        combo.setBackground(KARTU);
         combo.setBorder(new BorderBulat(null, BORDER, RADIUS_INPUT, new Insets(4, 10, 4, 4)));
-        combo.setUI(new ComboGelap());
+        combo.setUI(new ComboDatar());
         combo.setRenderer(new RenderCombo(combo.getRenderer()));
     }
 
-    public static class ComboGelap extends BasicComboBoxUI {
+    public static class ComboDatar extends BasicComboBoxUI {
 
         @Override
         protected JButton createArrowButton() {
             JButton tombol = new JButton("\u25BE");
             tombol.setFont(new Font(Font.DIALOG, Font.PLAIN, 10));
             tombol.setForeground(MUTED);
-            tombol.setBackground(PANEL_GELAP);
+            tombol.setBackground(KARTU);
             tombol.setOpaque(false);
             tombol.setContentAreaFilled(false);
             tombol.setBorderPainted(false);
@@ -1080,7 +1261,7 @@ public final class Tema {
         public void paintCurrentValueBackground(Graphics g, Rectangle bounds, boolean hasFocus) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(PANEL_GELAP);
+            g2.setColor(KARTU);
             g2.fillRoundRect(0, 0, comboBox.getWidth() - 1, comboBox.getHeight() - 1,
                     RADIUS_INPUT, RADIUS_INPUT);
             g2.dispose();
@@ -1102,10 +1283,10 @@ public final class Tema {
             Component komponen = asli.getListCellRendererComponent(list, nilai, indeks, terpilih, fokus);
             komponen.setFont(FONT_BADAN);
             if (terpilih && indeks >= 0) {
-                komponen.setBackground(PRIMARY);
+                komponen.setBackground(SELEKSI);
                 komponen.setForeground(TEXT);
             } else {
-                komponen.setBackground(PANEL_GELAP);
+                komponen.setBackground(KARTU);
                 komponen.setForeground(TEXT);
             }
             if (komponen instanceof JComponent) {
@@ -1118,7 +1299,7 @@ public final class Tema {
         }
     }
 
-    /** Gaya checkbox gelap dengan ikon centang gambar sendiri. */
+    /** Gaya checkbox terang dengan ikon centang gambar sendiri. */
     public static void gayaCek(JCheckBox cek) {
         cek.setOpaque(false);
         cek.setFont(FONT_BADAN);
@@ -1143,9 +1324,9 @@ public final class Tema {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.translate(x, y);
-            g2.setColor(terpilih ? PRIMARY : PANEL_GELAP);
+            g2.setColor(terpilih ? PRIMARY : KARTU);
             g2.fillRoundRect(1, 1, 14, 14, 5, 5);
-            g2.setColor(terpilih ? PRIMARY : BORDER);
+            g2.setColor(terpilih ? PRIMARY : new Color(0xB9, 0xC6, 0xC1));
             g2.drawRoundRect(1, 1, 14, 14, 5, 5);
             if (terpilih) {
                 g2.setColor(Color.WHITE);
@@ -1166,11 +1347,11 @@ public final class Tema {
         }
     }
 
-    /** Gaya spinner gelap dengan tombol panah datar. */
+    /** Gaya spinner terang dengan tombol panah datar. */
     public static void gayaSpinner(JSpinner spinner) {
         spinner.setOpaque(false);
-        spinner.setBorder(new BorderBulat(PANEL_GELAP, BORDER, RADIUS_INPUT, new Insets(3, 4, 3, 4)));
-        spinner.setUI(new SpinnerGelap());
+        spinner.setBorder(new BorderBulat(KARTU, BORDER, RADIUS_INPUT, new Insets(3, 4, 3, 4)));
+        spinner.setUI(new SpinnerDatar());
         if (spinner.getEditor() instanceof JComponent) {
             ((JComponent) spinner.getEditor()).setOpaque(false);
         }
@@ -1182,12 +1363,12 @@ public final class Tema {
             field.setFont(FONT_BADAN);
             field.setHorizontalAlignment(JTextField.LEFT);
             field.setBorder(new EmptyBorder(5, 8, 5, 4));
-            field.setSelectionColor(PRIMARY);
+            field.setSelectionColor(SELEKSI);
             field.setSelectedTextColor(TEXT);
         }
     }
 
-    public static class SpinnerGelap extends BasicSpinnerUI {
+    public static class SpinnerDatar extends BasicSpinnerUI {
 
         @Override
         protected Component createNextButton() {
@@ -1200,9 +1381,7 @@ public final class Tema {
         }
 
         private Component panah(String glyph, boolean naik) {
-            JButton tombol = new JButton(glyph);
-            tombol.setFont(FONT_BADAN.deriveFont(9f));
-            tombol.setForeground(TEXT_SEKUNDER);
+            JButton tombol = new JButton(new IkonPanah(naik));
             tombol.setOpaque(false);
             tombol.setContentAreaFilled(false);
             tombol.setBorderPainted(false);
@@ -1215,6 +1394,36 @@ public final class Tema {
                 installPreviousButtonListeners(tombol);
             }
             return tombol;
+        }
+    }
+
+    private static final class IkonPanah implements Icon {
+
+        private final boolean naik;
+
+        IkonPanah(boolean naik) {
+            this.naik = naik;
+        }
+
+        @Override
+        public int getIconWidth() {
+            return 8;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 5;
+        }
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(MUTED);
+            int[] xs = { x, x + 7, x + 3 };
+            int[] ys = naik ? new int[] { y + 4, y + 4, y } : new int[] { y, y, y + 4 };
+            g2.fillPolygon(xs, ys, 3);
+            g2.dispose();
         }
     }
 
@@ -1281,7 +1490,7 @@ public final class Tema {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setPaint(new GradientPaint(0, 0, PRIMARY_HOVER, ukuran, ukuran, UNGU));
+            g2.setPaint(new GradientPaint(0, 0, PRIMARY_HOVER, ukuran, ukuran, PRIMARY_TEKAN));
             g2.fillRoundRect(0, 0, ukuran - 1, ukuran - 1, 12, 12);
             g2.setColor(new Color(255, 255, 255, 40));
             g2.drawRoundRect(0, 0, ukuran - 1, ukuran - 1, 12, 12);
@@ -1313,7 +1522,7 @@ public final class Tema {
                 g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 int w = getWidth();
                 int h = getHeight();
-                g2.setPaint(new GradientPaint(0, 0, PRIMARY, w, h, UNGU));
+                g2.setPaint(new GradientPaint(0, 0, PRIMARY_HOVER, w, h, PRIMARY_TEKAN));
                 g2.fillOval(0, 0, w, h);
                 g2.setColor(new Color(255, 255, 255, 46));
                 g2.drawOval(0, 0, w - 1, h - 1);
@@ -1333,7 +1542,7 @@ public final class Tema {
         };
         label.setOpaque(false);
         label.setFont(badan(13f, 600));
-        label.setForeground(TEXT);
+        label.setForeground(Color.WHITE);
         Dimension dimensi = new Dimension(ukuran, ukuran);
         label.setPreferredSize(dimensi);
         label.setMinimumSize(dimensi);
@@ -1368,5 +1577,231 @@ public final class Tema {
 
     public static String waktu(LocalDateTime waktu) {
         return waktu == null ? "-" : waktu.format(FORMAT_WAKTU);
+    }
+
+    // ====================================================== palet terang (login)
+
+    /** Latar putih untuk halaman bertema terang. */
+    public static final Color TERANG = new Color(0xFFFFFF);
+    /** Sage sebagai latar panel merek pada layar login. */
+    public static final Color SAGE = new Color(0xA4C6B8);
+    /** Hijau tua untuk aksen ilustrasi dan bidang kontras di atas sage. */
+    public static final Color HIJAU = new Color(0x2F5D50);
+    /** Merah burgundy untuk badan mobil pada ilustrasi. */
+    public static final Color BURGUNDY = new Color(0x8D2438);
+    /** Krem untuk jendela mobil dan garis pembatas. */
+    public static final Color KREM = new Color(0xF7F1E6);
+    /** Teks utama pada latar putih atau sage (kontras 12:1 dan 7:1). */
+    public static final Color TEKS_GELAP = new Color(0x22302B);
+    /** Teks sekunder pada latar putih (kontras 5,6:1). */
+    public static final Color TEKS_GELAP_2 = new Color(0x5C6A64);
+    /** Garis bawah input yang belum aktif. */
+    public static final Color GARIS = new Color(0xD5DDD9);
+    /** Turunan hijau tua untuk status tombol utama. */
+    public static final Color HIJAU_HOVER = new Color(0x264A40);
+    public static final Color HIJAU_TEKAN = new Color(0x1E3B33);
+    /** Tombol nonaktif pada tema terang. */
+    public static final Color CTA_MATI = new Color(0xC9CFCC);
+    /** Warna galat yang tetap lolos kontras di latar putih (6,4:1). */
+    public static final Color GALAT = new Color(0xB3261E);
+
+    /** Input tema terang dengan garis bawah saja. */
+    public static JTextField fieldGaris(int kolom) {
+        return new KotakGaris(kolom);
+    }
+
+    /** Password field tema terang dengan garis bawah saja. */
+    public static JPasswordField sandiGaris(int kolom) {
+        return new KotakSandiGaris(kolom);
+    }
+
+    private static void gayaGaris(JTextField field, Color warnaTeks) {
+        field.setOpaque(false);
+        field.setFont(FONT_BADAN.deriveFont(14f));
+        field.setForeground(warnaTeks);
+        field.setCaretColor(warnaTeks);
+        field.setSelectionColor(SAGE);
+        field.setSelectedTextColor(TEKS_GELAP);
+        field.setBorder(new EmptyBorder(7, 1, 7, 1));
+    }
+
+    /** Garis bawah yang menebal saat fokus dan memerah saat isian bermasalah. */
+    static void garisBawah(Graphics g, JComponent komponen) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        boolean fokus = komponen.hasFocus();
+        boolean galat = Boolean.TRUE.equals(komponen.getClientProperty("galat"));
+        int tebal = (fokus || galat) ? 2 : 1;
+        g2.setColor(galat ? GALAT : fokus ? TEKS_GELAP : GARIS);
+        g2.fillRect(0, komponen.getHeight() - tebal, komponen.getWidth(), tebal);
+        g2.dispose();
+    }
+
+    /** Menandai sebuah isian sedang galat agar garis bawahnya berwarna merah. */
+    public static void tandaiGalat(JTextField field, boolean galat) {
+        field.putClientProperty("galat", galat);
+        field.repaint();
+    }
+
+    /** Kotak centang minimalis dengan kotak membulat dan tanda centang sendiri. */
+    public static JCheckBox kotakCentang(String teks) {
+        JCheckBox kotak = new JCheckBox(teks);
+        kotak.setOpaque(false);
+        kotak.setFont(FONT_BADAN.deriveFont(12f));
+        kotak.setForeground(TEKS_GELAP_2);
+        kotak.setFocusPainted(false);
+        kotak.setIcon(new IkonKotak(false));
+        kotak.setSelectedIcon(new IkonKotak(true));
+        kotak.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        kotak.setBorder(new EmptyBorder(0, 0, 1, 0));
+        kotak.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                kotak.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TEKS_GELAP));
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                kotak.setBorder(new EmptyBorder(0, 0, 1, 0));
+            }
+        });
+        return kotak;
+    }
+
+    private static final class IkonKotak implements Icon {
+
+        private final boolean terisi;
+
+        IkonKotak(boolean terisi) {
+            this.terisi = terisi;
+        }
+
+        @Override
+        public int getIconWidth() {
+            return 17;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 17;
+        }
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(terisi ? HIJAU : TERANG);
+            g2.fillRoundRect(x, y, 14, 14, 5, 5);
+            g2.setColor(terisi ? HIJAU : new Color(0x93A39D));
+            g2.setStroke(new BasicStroke(1.3f));
+            g2.drawRoundRect(x, y, 14, 14, 5, 5);
+            if (terisi) {
+                g2.setColor(TERANG);
+                g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.drawLine(x + 4, y + 7, x + 6, y + 10);
+                g2.drawLine(x + 6, y + 10, x + 11, y + 4);
+            }
+            g2.dispose();
+        }
+    }
+
+    private static void pantauFokus(JComponent komponen) {
+        komponen.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                komponen.repaint();
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                komponen.repaint();
+            }
+        });
+    }
+
+    public static class KotakGaris extends JTextField {
+
+        private static final long serialVersionUID = 1L;
+
+        public KotakGaris(int kolom) {
+            super(kolom);
+            gayaGaris(this, TEKS_GELAP);
+            pantauFokus(this);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            garisBawah(g, this);
+        }
+    }
+
+    public static class KotakSandiGaris extends JPasswordField {
+
+        private static final long serialVersionUID = 1L;
+
+        public KotakSandiGaris(int kolom) {
+            super(kolom);
+            gayaGaris(this, TEKS_GELAP);
+            pantauFokus(this);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            garisBawah(g, this);
+        }
+    }
+
+    /** Tombol kapsul untuk halaman bertema terang. */
+    public static JButton tombolPil(String teks) {
+        return new TombolPil(teks);
+    }
+
+    public static class TombolPil extends JButton {
+
+        private static final long serialVersionUID = 1L;
+
+        public TombolPil(String teks) {
+            super(teks);
+            setUI(new BasicButtonUI());
+            setFont(FONT_TEBAL.deriveFont(13f));
+            setForeground(TERANG);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setOpaque(false);
+            setRolloverEnabled(true);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setBorder(new EmptyBorder(11, 28, 11, 28));
+            getModel().addChangeListener(e -> repaint());
+            addPropertyChangeListener("enabled", e -> perbaruiPenampilan());
+            pantauFokus(this);
+        }
+
+        private void perbaruiPenampilan() {
+            boolean aktif = isEnabled();
+            setForeground(aktif ? TERANG : new Color(0x6E7572));
+            setCursor(Cursor.getPredefinedCursor(aktif ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            Color isi = !isEnabled() ? CTA_MATI
+                    : getModel().isPressed() ? HIJAU_TEKAN
+                            : getModel().isRollover() ? HIJAU_HOVER : HIJAU;
+            int radius = getHeight();
+            g2.setColor(isi);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, radius, radius);
+            if (isFocusOwner()) {
+                g2.setColor(TERANG);
+                g2.setStroke(new BasicStroke(1.6f));
+                g2.drawRoundRect(3, 3, getWidth() - 7, getHeight() - 7, radius, radius);
+            }
+            g2.dispose();
+            super.paintComponent(g);
+        }
     }
 }

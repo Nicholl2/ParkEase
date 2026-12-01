@@ -71,9 +71,9 @@ src/parkir/
 | Layar | Isi |
 |---|---|
 | Login | Autentikasi petugas, pesan kesalahan yang informatif |
-| Dashboard | Kapasitas motor/mobil, tiket aktif, pendapatan hari ini |
+| Dashboard | Kapasitas motor/mobil, grafik pendapatan 7 hari, komposisi kendaraan, tiket aktif |
 | Kendaraan Masuk | Pilih jenis, slot otomatis/manual, tampilkan nomor tiket |
-| Kendaraan Keluar | Cari tiket, rincian biaya, bayar, atau batalkan tiket |
+| Kendaraan Keluar | Pilih kendaraan aktif, rincian biaya, bayar Tunai/QRIS, atau batalkan tiket |
 | Riwayat | Pencarian + filter status/jenis, detail, unduh bukti `.txt` |
 | Slot Parkir | CRUD tabel: tambah, ubah, hapus dengan konfirmasi |
 | Petugas | CRUD tabel + reset password |

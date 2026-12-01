@@ -1,10 +1,10 @@
 package parkir.app;
 
-import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 import parkir.dao.Database;
+import parkir.ui.DialogKartu;
 import parkir.exception.DataAccessException;
 import parkir.ui.LoginFrame;
 import parkir.ui.Tema;
@@ -32,9 +32,8 @@ public final class MainApp {
         try {
             Database.inisialisasi();
         } catch (DataAccessException e) {
-            JOptionPane.showMessageDialog(null,
-                    "Gagal menyiapkan basis data:\n" + e.getMessage(),
-                    "Eparking", JOptionPane.ERROR_MESSAGE);
+            DialogKartu.galat(null, "Eparking",
+                    "Gagal menyiapkan basis data:\n" + e.getMessage());
             return;
         }
 

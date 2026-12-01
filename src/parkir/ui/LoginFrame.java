@@ -1,21 +1,35 @@
 package parkir.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.RenderingHints;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import javax.swing.plaf.basic.BasicButtonUI;
 
 import parkir.exception.AutentikasiGagalException;
 import parkir.exception.DataAccessException;
@@ -23,225 +37,224 @@ import parkir.model.Petugas;
 import parkir.service.AuthService;
 
 /**
- * Layar login.
+ * Layar login bertema terang.
  *
- * <p>Panel kiri menampilkan identitas aplikasi, panel kanan berisi formulir.
- * Keduanya memakai layout manager sehingga tampilan tetap rapi saat jendela
- * diperbesar.</p>
+ * <p>Struktur 50:50: panel kiri berwarna sage memuat ilustrasi dan penjelasan
+ * singkat aplikasi, panel kanan berisi formulir di atas latar putih. Seluruh
+ * teks memakai palet terang di {@link Tema} agar kontras tetap lolos standar
+ * keterbacaan, dan setiap keadaan (fokus, galat, tombol nonaktif) tetap
+ * terlihat jelas.</p>
  */
 public class LoginFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
+    private static final int LEBAR_FORM = 360;
+
     private final AuthService auth = new AuthService();
 
-    private final JTextField txtUsername = Tema.field(22);
-    private final JPasswordField txtPassword = Tema.sandi(22);
-    private final JLabel lblPesan = new JLabel(" ");
-    private final JButton btnMasuk = Tema.utama("Masuk");
+    private final JTextField txtUsername = Tema.fieldGaris(24);
+    private final JPasswordField txtPassword = Tema.sandiGaris(24);
+    private final JTextArea lblPesan = new JTextArea();
+    private final JButton btnMasuk = Tema.tombolPil("Masuk");
 
     public LoginFrame() {
         setTitle("Eparking — Masuk");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(900, 580));
-        setSize(1000, 660);
+        setMinimumSize(new Dimension(900, 600));
+        setSize(1040, 680);
         setLocationRelativeTo(null);
-        setBackground(Tema.BG);
+        setBackground(Tema.TERANG);
 
-        txtUsername.setPreferredSize(new Dimension(320, 40));
-        txtPassword.setPreferredSize(new Dimension(320, 40));
-        btnMasuk.setPreferredSize(new Dimension(320, 42));
+        JPanel akar = new JPanel(new GridLayout(1, 2, 0, 0));
+        akar.setBackground(Tema.TERANG);
+        akar.add(buatPanelMerek());
+        akar.add(buatPanelFormulir());
 
-        setContentPane(Tema.latar(new GridBagLayout()));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridy = 0;
-        gbc.weighty = 1;
-        gbc.fill = GridBagConstraints.BOTH;
-        gbc.gridx = 0;
-        gbc.weightx = 0.54;
-        gbc.insets = new Insets(40, 56, 40, 20);
-        add(buatPanelMerek(), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 0.46;
-        gbc.insets = new Insets(40, 20, 40, 56);
-        add(buatPanelFormulir(), gbc);
-
+        setContentPane(akar);
         pasangAksi();
         getRootPane().setDefaultButton(btnMasuk);
         txtUsername.requestFocusInWindow();
     }
 
-    // ------------------------------------------------------------- tampilan
+    // ------------------------------------------------------------- panel kiri
 
     private JPanel buatPanelMerek() {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setOpaque(false);
+        panel.setBackground(Tema.SAGE);
+        panel.setBorder(new EmptyBorder(40, 52, 40, 52));
 
         JPanel isi = new JPanel();
         isi.setOpaque(false);
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
-        isi.setAlignmentX(LEFT_ALIGNMENT);
 
-        JPanel merek = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
-        merek.setOpaque(false);
-        merek.setAlignmentX(LEFT_ALIGNMENT);
-        merek.add(new Tema.IkonMerek(52));
-
-        JLabel nama = new JLabel("Eparking");
-        nama.setFont(Tema.FONT_JUDUL.deriveFont(34f));
-        nama.setForeground(Tema.TEXT);
-        nama.setBorder(new EmptyBorder(0, 14, 0, 0));
-        nama.setVerticalAlignment(javax.swing.SwingConstants.CENTER);
-        merek.add(nama);
-
-        isi.add(merek);
-        isi.add(Box.createVerticalStrut(10));
-
-        JLabel tagline = new JLabel("Manajemen parkir yang rapi dan cepat");
-        tagline.setFont(Tema.FONT_BADAN.deriveFont(14f));
-        tagline.setForeground(Tema.TEXT_SEKUNDER);
-        tagline.setAlignmentX(LEFT_ALIGNMENT);
-        isi.add(tagline);
-
-        isi.add(Box.createVerticalStrut(34));
-        isi.add(poin("Tiket dan tarif dihitung otomatis"));
-        isi.add(poin("Riwayat transaksi lengkap"));
-        isi.add(poin("Denda overstay dan tiket hilang"));
-        isi.add(poin("Data tersimpan di SQLite"));
-
+        Ilustrasi ilustrasi = new Ilustrasi();
+        ilustrasi.setAlignmentX(Component.CENTER_ALIGNMENT);
+        isi.add(ilustrasi);
         isi.add(Box.createVerticalStrut(30));
 
-        JPanel catatan = Tema.panelLembut();
-        catatan.setLayout(new BorderLayout(0, 4));
-        catatan.setAlignmentX(LEFT_ALIGNMENT);
-        catatan.setMaximumSize(new Dimension(360, 92));
+        JLabel judul1 = new JLabel("Sistem Parkir Cerdas");
+        judul1.setFont(Tema.FONT_JUDUL.deriveFont(23f));
+        judul1.setForeground(Tema.TEKS_GELAP);
+        judul1.setAlignmentX(Component.CENTER_ALIGNMENT);
+        isi.add(judul1);
 
-        JLabel labelKecil = Tema.labelKapital("Area petugas");
-        javax.swing.JTextArea isiKecil = Tema.catatan("Gunakan akun yang diberikan admin "
-                + "untuk mencatat transaksi parkir.", 300);
-        isiKecil.setFont(Tema.FONT_KECIL);
-        isiKecil.setForeground(Tema.TEXT_SEKUNDER);
-        catatan.add(labelKecil, BorderLayout.NORTH);
-        catatan.add(isiKecil, BorderLayout.CENTER);
-        isi.add(catatan);
+        JLabel judul2 = new JLabel("& Terintegrasi");
+        judul2.setFont(Tema.FONT_JUDUL.deriveFont(23f));
+        judul2.setForeground(Tema.TEKS_GELAP);
+        judul2.setAlignmentX(Component.CENTER_ALIGNMENT);
+        isi.add(judul2);
+        isi.add(Box.createVerticalStrut(14));
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        panel.add(isi, gbc);
-        return panel;
-    }
-
-    private JLabel poin(String teks) {
-        JLabel label = new JLabel("<html><span style='color:#1856FF'>\u25CF</span>&nbsp;&nbsp;"
-                + teks + "</html>");
-        label.setFont(Tema.FONT_BADAN);
-        label.setForeground(Tema.TEXT_SEKUNDER);
-        label.setAlignmentX(LEFT_ALIGNMENT);
-        label.setBorder(new EmptyBorder(0, 2, 10, 0));
-        return label;
-    }
-
-    private JPanel buatPanelFormulir() {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setOpaque(false);
-
-        JPanel kartu = Tema.kartuBesar();
-        kartu.setLayout(new GridBagLayout());
-
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setOpaque(false);
-
-        JLabel judul = new JLabel("Masuk ke akun petugas");
-        judul.setFont(Tema.FONT_JUDUL.deriveFont(20f));
-        judul.setForeground(Tema.TEXT);
-        judul.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-
-        JLabel keterangan = new JLabel("Gunakan akun yang terdaftar untuk mengelola parkir.");
-        keterangan.setFont(Tema.FONT_KECIL);
-        keterangan.setForeground(Tema.MUTED);
-
-        lblPesan.setFont(Tema.FONT_BADAN);
-        lblPesan.setForeground(Tema.DANGER);
-        lblPesan.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-
-        JCheckBox lihat = new JCheckBox("Tampilkan password");
-        Tema.gayaCek(lihat);
-        lihat.setFont(Tema.FONT_KECIL);
-        lihat.addActionListener(e -> txtPassword.setEchoChar(lihat.isSelected() ? (char) 0 : '\u2022'));
+        JLabel keterangan = new JLabel("<html><center>"
+                + "Kelola akses kendaraan, pantau lahan parkir,<br>"
+                + "dan proses transaksi dalam satu platform<br>"
+                + "yang cepat dan aman.</center></html>", SwingConstants.CENTER);
+        keterangan.setFont(Tema.FONT_BADAN.deriveFont(13f));
+        keterangan.setForeground(Tema.TEKS_GELAP);
+        keterangan.setAlignmentX(Component.CENTER_ALIGNMENT);
+        isi.add(keterangan);
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(0, 0, 0, 0);
-
-        gbc.gridy = 0;
-        form.add(judul, gbc);
-
-        gbc.gridy = 1;
-        gbc.insets = new Insets(4, 0, 24, 0);
-        form.add(keterangan, gbc);
-
-        gbc.gridy = 2;
-        gbc.insets = new Insets(0, 0, 12, 0);
-        form.add(Tema.berlabel("USERNAME", txtUsername), gbc);
-
-        gbc.gridy = 3;
-        gbc.insets = new Insets(0, 0, 6, 0);
-        form.add(Tema.berlabel("PASSWORD", txtPassword), gbc);
-
-        gbc.gridy = 4;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        form.add(lihat, gbc);
-
-        gbc.gridy = 5;
-        gbc.insets = new Insets(6, 0, 0, 0);
-        form.add(lblPesan, gbc);
-
-        gbc.gridy = 6;
-        gbc.insets = new Insets(6, 0, 20, 0);
-        form.add(btnMasuk, gbc);
-
-        gbc.gridy = 7;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        form.add(petunjukBantuan(), gbc);
-
-        gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 1;
         gbc.weighty = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.CENTER;
-        kartu.add(form, gbc);
+        panel.add(isi, gbc);
+        return panel;
+    }
+
+    // ------------------------------------------------------------- panel kanan
+
+    private JPanel buatPanelFormulir() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(Tema.TERANG);
+        panel.setBorder(new EmptyBorder(36, 44, 36, 44));
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setOpaque(false);
+
+        GridBagConstraints g = new GridBagConstraints();
+        g.gridx = 0;
+        g.weightx = 1;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.anchor = GridBagConstraints.WEST;
+        g.insets = new Insets(0, 0, 0, 0);
+
+        JLabel merek = new JLabel("Eparking", SwingConstants.CENTER);
+        merek.setFont(Tema.FONT_JUDUL.deriveFont(28f));
+        merek.setForeground(Tema.TEKS_GELAP);
+        g.gridy = 0;
+        form.add(merek, g);
+
+        JLabel sapa = new JLabel("Selamat datang kembali", SwingConstants.CENTER);
+        sapa.setFont(Tema.FONT_BADAN.deriveFont(15f));
+        sapa.setForeground(Tema.TEKS_GELAP_2);
+        g.gridy = 1;
+        g.insets = new Insets(6, 0, 32, 0);
+        form.add(sapa, g);
+
+        g.insets = new Insets(0, 0, 0, 0);
+        g.gridy = 2;
+        form.add(label("Nama pengguna"), g);
+
+        g.gridy = 3;
+        g.insets = new Insets(2, 0, 20, 0);
+        form.add(txtUsername, g);
+
+        g.gridy = 4;
+        g.insets = new Insets(0, 0, 0, 0);
+        form.add(label("Kata sandi"), g);
+
+        g.gridy = 5;
+        g.insets = new Insets(2, 0, 4, 0);
+        form.add(txtPassword, g);
+
+        JCheckBox lihat = Tema.kotakCentang("Tampilkan kata sandi");
+        lihat.addActionListener(e -> txtPassword.setEchoChar(
+                lihat.isSelected() ? (char) 0 : '\u2022'));
+
+        JPanel barisBawah = new JPanel(new BorderLayout());
+        barisBawah.setOpaque(false);
+        barisBawah.add(lihat, BorderLayout.WEST);
+        barisBawah.add(tombolLupa(), BorderLayout.EAST);
+
+        g.gridy = 6;
+        g.insets = new Insets(0, 0, 14, 0);
+        g.anchor = GridBagConstraints.WEST;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        form.add(barisBawah, g);
+
+        lblPesan.setFont(Tema.FONT_BADAN.deriveFont(12f));
+        lblPesan.setForeground(Tema.GALAT);
+        lblPesan.setOpaque(false);
+        lblPesan.setEditable(false);
+        lblPesan.setFocusable(false);
+        lblPesan.setLineWrap(true);
+        lblPesan.setWrapStyleWord(true);
+        lblPesan.setRows(2);
+        lblPesan.setColumns(30);
+        lblPesan.setBorder(null);
+        lblPesan.setMargin(new Insets(0, 0, 0, 0));
+        g.gridy = 7;
+        g.insets = new Insets(2, 0, 10, 0);
+        g.anchor = GridBagConstraints.WEST;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        form.add(lblPesan, g);
+
+        btnMasuk.setPreferredSize(new Dimension(190, 44));
+        g.gridy = 8;
+        g.insets = new Insets(0, 0, 0, 0);
+        g.fill = GridBagConstraints.NONE;
+        g.anchor = GridBagConstraints.CENTER;
+        form.add(bungkusTengah(btnMasuk), g);
+
+        // patokan lebar formulir agar tetap 360 px walau isinya lebih sempit
+        g.gridy = 9;
+        g.fill = GridBagConstraints.NONE;
+        g.anchor = GridBagConstraints.WEST;
+        form.add(Box.createHorizontalStrut(LEBAR_FORM), g);
 
         GridBagConstraints letak = new GridBagConstraints();
         letak.gridx = 0;
         letak.gridy = 0;
         letak.weightx = 1;
         letak.weighty = 1;
-        letak.fill = GridBagConstraints.NONE;
         letak.anchor = GridBagConstraints.CENTER;
-        panel.add(kartu, letak);
+        letak.fill = GridBagConstraints.NONE;
+        panel.add(form, letak);
         return panel;
     }
 
-    private JPanel petunjukBantuan() {
-        JPanel panel = Tema.panelLembut();
-        panel.setLayout(new BorderLayout(0, 3));
-        panel.setAlignmentX(LEFT_ALIGNMENT);
+    private JLabel label(String teks) {
+        JLabel label = new JLabel(teks);
+        label.setFont(Tema.FONT_BADAN.deriveFont(12f));
+        label.setForeground(Tema.TEKS_GELAP_2);
+        return label;
+    }
 
-        JLabel judul = Tema.labelKapital("Butuh bantuan?");
-        javax.swing.JTextArea info = Tema.catatan("Hubungi petugas admin untuk reset password.", 300);
-        info.setFont(Tema.FONT_KECIL);
-        info.setForeground(Tema.MUTED);
-        panel.add(judul, BorderLayout.NORTH);
-        panel.add(info, BorderLayout.CENTER);
+    private JPanel bungkusTengah(JComponent isi) {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        panel.setOpaque(false);
+        panel.add(isi);
         return panel;
+    }
+
+    private JButton tombolLupa() {
+        JButton lupa = new JButton("Lupa kata sandi?");
+        lupa.setUI(new BasicButtonUI());
+        lupa.setFont(Tema.FONT_BADAN.deriveFont(12f));
+        lupa.setForeground(Tema.TEKS_GELAP_2);
+        lupa.setContentAreaFilled(false);
+        lupa.setBorderPainted(false);
+        lupa.setFocusPainted(false);
+        lupa.setOpaque(false);
+        lupa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        lupa.setBorder(new EmptyBorder(2, 1, 2, 1));
+        lupa.addActionListener(e -> tampilkanPesan(
+                "Hubungi petugas admin untuk mengatur ulang kata sandi.", Tema.TEKS_GELAP_2));
+        return lupa;
     }
 
     // ---------------------------------------------------------------- aksi
@@ -250,13 +263,35 @@ public class LoginFrame extends JFrame {
         btnMasuk.addActionListener(e -> masuk());
         txtUsername.addActionListener(e -> masuk());
         txtPassword.addActionListener(e -> masuk());
+
+        javax.swing.event.DocumentListener pembersih = new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                bersihkanGalat();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                bersihkanGalat();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                bersihkanGalat();
+            }
+        };
+        txtUsername.getDocument().addDocumentListener(pembersih);
+        txtPassword.getDocument().addDocumentListener(pembersih);
     }
 
     private void masuk() {
         String username = txtUsername.getText().trim();
         String password = new String(txtPassword.getPassword());
+        bersihkanGalat();
         if (username.isEmpty() || password.isEmpty()) {
-            tampilkanPesan("Username dan password wajib diisi.");
+            Tema.tandaiGalat(txtUsername, username.isEmpty());
+            Tema.tandaiGalat(txtPassword, password.isEmpty());
+            tampilkanPesan("Nama pengguna dan kata sandi wajib diisi.", Tema.GALAT);
             return;
         }
 
@@ -267,18 +302,102 @@ public class LoginFrame extends JFrame {
             new MainFrame(petugas).setVisible(true);
             dispose();
         } catch (AutentikasiGagalException e) {
-            tampilkanPesan(e.getMessage());
             txtPassword.setText("");
             txtPassword.requestFocusInWindow();
+            Tema.tandaiGalat(txtUsername, true);
+            Tema.tandaiGalat(txtPassword, true);
+            tampilkanPesan(e.getMessage(), Tema.GALAT);
         } catch (DataAccessException e) {
-            tampilkanPesan("Basis data bermasalah: " + e.getMessage());
+            tampilkanPesan("Basis data bermasalah: " + e.getMessage(), Tema.GALAT);
         } finally {
             btnMasuk.setEnabled(true);
             btnMasuk.setText("Masuk");
         }
     }
 
-    private void tampilkanPesan(String pesan) {
-        lblPesan.setText("<html>" + pesan + "</html>");
+    private void bersihkanGalat() {
+        Tema.tandaiGalat(txtUsername, false);
+        Tema.tandaiGalat(txtPassword, false);
+        if (!lblPesan.getText().isEmpty()) {
+            lblPesan.setText("");
+        }
+    }
+
+    private void tampilkanPesan(String pesan, Color warna) {
+        lblPesan.setForeground(warna);
+        lblPesan.setText(pesan);
+    }
+
+    // ------------------------------------------------------------ ilustrasi
+
+    /** Ilustrasi parkir sederhana yang digambar langsung dengan Java2D. */
+    private static final class Ilustrasi extends JComponent {
+
+        private static final long serialVersionUID = 1L;
+
+        private static final int LEBAR = 320;
+        private static final int TINGGI = 200;
+
+        Ilustrasi() {
+            setOpaque(false);
+            setPreferredSize(new Dimension(330, 207));
+            setMinimumSize(new Dimension(240, 150));
+            setMaximumSize(new Dimension(340, 212));
+            setAlignmentX(Component.CENTER_ALIGNMENT);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.scale(getWidth() / (double) LEBAR, getHeight() / (double) TINGGI);
+
+            // bayangan alas
+            g2.setColor(new Color(0x2F, 0x5D, 0x50, 38));
+            g2.fillOval(48, 152, 224, 24);
+
+            // roda (digambar lebih dulu agar tertutup badan mobil)
+            g2.setColor(new Color(0x23, 0x28, 0x27));
+            g2.fillOval(70, 134, 46, 46);
+            g2.fillOval(180, 134, 46, 46);
+
+            // badan dan kabin mobil
+            g2.setColor(Tema.BURGUNDY);
+            g2.fillRoundRect(38, 94, 218, 58, 22, 22);
+            g2.fillRoundRect(80, 52, 130, 64, 24, 24);
+
+            // kaca mobil
+            g2.setColor(Tema.KREM);
+            g2.fillRoundRect(88, 60, 52, 42, 12, 12);
+            g2.fillRoundRect(146, 60, 54, 42, 12, 12);
+
+            // lampu depan
+            g2.setColor(Tema.KREM);
+            g2.fillOval(44, 110, 13, 10);
+
+            // pelek roda
+            g2.setColor(Tema.KREM);
+            g2.fillOval(85, 149, 16, 16);
+            g2.fillOval(195, 149, 16, 16);
+
+            // papan tanda parkir
+            g2.setColor(Tema.HIJAU);
+            g2.fillRoundRect(260, 90, 9, 76, 6, 6);
+            g2.fillRoundRect(236, 32, 58, 58, 14, 14);
+            g2.setColor(Tema.KREM);
+            g2.setFont(Tema.FONT_JUDUL.deriveFont(Font.BOLD, 26f));
+            FontMetrics fm = g2.getFontMetrics();
+            String huruf = "P";
+            g2.drawString(huruf, 236 + (58 - fm.stringWidth(huruf)) / 2f,
+                    32 + (58 - fm.getHeight()) / 2f + fm.getAscent());
+
+            // rumput sebagai aksen lingkungan hijau
+            g2.setColor(Tema.HIJAU);
+            g2.fillOval(24, 164, 28, 11);
+            g2.fillOval(290, 158, 22, 9);
+            g2.dispose();
+        }
     }
 }
