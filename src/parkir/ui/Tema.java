@@ -47,6 +47,7 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.JToggleButton;
 import javax.swing.ListCellRenderer;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
@@ -56,6 +57,7 @@ import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.plaf.basic.BasicSpinnerUI;
+import javax.swing.plaf.basic.BasicToggleButtonUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -230,6 +232,15 @@ public final class Tema {
                 GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
         String nama = tersedia.contains("Consolas") ? "Consolas" : Font.MONOSPACED;
         return new Font(nama, Font.PLAIN, 13);
+    }
+
+    /**
+     * Angka dengan satuan. Spasi biasa pada Plus Jakarta Sans sangat sempit
+     * (sekitar 2 px di 13 px) sehingga angka dan satuan tampak menempel;
+     * di sini dipakai en spasi agar tetap terbaca.
+     */
+    public static String bersatuan(long nilai, String satuan) {
+        return nilai + "\u2002" + satuan;
     }
 
     /** Menambahkan spasi huruf tipis agar label kapital terasa seperti desain. */
@@ -549,6 +560,51 @@ public final class Tema {
         return new Tombol(teks, new Color(0xB3, 0x26, 0x1E, 0),
                 new Color(0xB3, 0x26, 0x1E, 22), new Color(0xB3, 0x26, 0x1E, 40),
                 new Color(0xB3, 0x26, 0x1E, 110), DANGER);
+    }
+
+    /** Tombol pilihan untuk segmen dua opsi, mis. Tunai / QRIS. */
+    public static JToggleButton pilihan(String teks) {
+        return new TombolPilihan(teks);
+    }
+
+    /** Tombol pilihan: terisi hijau saat aktif, bergaris saat tidak. */
+    public static class TombolPilihan extends JToggleButton {
+
+        private static final long serialVersionUID = 1L;
+
+        TombolPilihan(String teks) {
+            super(teks);
+            setUI(new BasicToggleButtonUI());
+            setFont(FONT_TEBAL);
+            setForeground(TEXT_SEKUNDER);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setOpaque(false);
+            setRolloverEnabled(true);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setBorder(new EmptyBorder(9, 12, 9, 12));
+            getModel().addChangeListener(e -> repaint());
+            pantauFokus(this);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            boolean terpilih = isSelected();
+            Color latar = terpilih ? PRIMARY
+                    : getModel().isRollover() ? PANEL_GELAP : KARTU;
+            g2.setColor(latar);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, RADIUS_INPUT, RADIUS_INPUT);
+            if (!terpilih) {
+                g2.setColor(BORDER);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, RADIUS_INPUT, RADIUS_INPUT);
+            }
+            g2.dispose();
+            setForeground(terpilih ? Color.WHITE : TEXT_SEKUNDER);
+            super.paintComponent(g);
+        }
     }
 
     /** Tombol dengan sudut membulat, isi berlapis, dan status hover. */

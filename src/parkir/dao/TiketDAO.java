@@ -6,9 +6,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import parkir.exception.DataAccessException;
 import parkir.exception.ValidasiException;
@@ -152,7 +155,8 @@ public class TiketDAO {
         }
     }
 
-    public List<Tiket> daftarAktif(Connection koneksi) {        String sql = SELECT_DASAR + "WHERE t.status = 'AKTIF' ORDER BY t.waktu_masuk";
+    public List<Tiket> daftarAktif(Connection koneksi) {
+        String sql = SELECT_DASAR + "WHERE t.status = 'AKTIF' ORDER BY t.waktu_masuk";
         return bacaDaftar(koneksi, sql, ps -> {
         });
     }
@@ -204,6 +208,31 @@ public class TiketDAO {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Gagal menghitung tiket petugas: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Rekap transaksi selesai per tanggal keluar.
+     *
+     * @return peta tanggal ke {@code long[]{jumlah transaksi, pendapatan}}
+     */
+    public Map<LocalDate, long[]> rekapHarian(Connection koneksi, LocalDate mulai) {
+        String sql = "SELECT substr(waktu_keluar, 1, 10) AS tanggal, COUNT(*) AS jumlah, "
+                + "COALESCE(SUM(total), 0) AS pendapatan FROM tiket "
+                + "WHERE status = 'SELESAI' AND waktu_keluar IS NOT NULL AND waktu_keluar >= ? "
+                + "GROUP BY tanggal";
+        Map<LocalDate, long[]> hasil = new HashMap<>();
+        try (PreparedStatement ps = koneksi.prepareStatement(sql)) {
+            ps.setString(1, mulai.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    hasil.put(LocalDate.parse(rs.getString("tanggal")),
+                            new long[] { rs.getLong("jumlah"), rs.getLong("pendapatan") });
+                }
+            }
+            return hasil;
+        } catch (SQLException e) {
+            throw new DataAccessException("Gagal menghitung rekap harian: " + e.getMessage(), e);
         }
     }
 

@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -72,6 +73,7 @@ public final class MainUji {
         ujiPembatalan(admin);
         ujiSnapshotTarif(admin);
         ujiPencarianKapasitasDanBukti(admin);
+        ujiRekapHarian();
         ujiSlotPenuh(admin);
         ujiPersistensi();
 
@@ -350,6 +352,32 @@ public final class MainUji {
                 .noneMatch(p -> p.getId() == sementara.getId()));
         cek("audit tetap menyimpan nama petugas terhapus", auditService.terbaru(200).stream()
                 .anyMatch(a -> "Petugas Sementara".equals(a.getPetugasNama())));
+    }
+
+    private static void ujiRekapHarian() {
+        Jam.setWaktuTetap(LocalDateTime.of(2026, 1, 11, 12, 0));
+        Map<LocalDate, long[]> rekap = parkir.rekapHarian(7);
+        LocalDate[] tanggal = rekap.keySet().toArray(new LocalDate[0]);
+
+        cek("rekap harian: tujuh hari", tanggal.length == 7);
+        cek("rekap harian: mulai 5 Januari", tanggal[0].equals(LocalDate.of(2026, 1, 5)));
+        cek("rekap harian: berakhir hari ini", tanggal[6].equals(LocalDate.of(2026, 1, 11)));
+
+        List<Tiket> selesai = parkir.cariRiwayat(null, StatusTiket.SELESAI, null);
+        long jumlah = selesai.stream()
+                .filter(t -> t.getWaktuKeluar() != null
+                        && !t.getWaktuKeluar().toLocalDate().isBefore(LocalDate.of(2026, 1, 5)))
+                .count();
+        long uang = selesai.stream()
+                .filter(t -> t.getWaktuKeluar() != null
+                        && !t.getWaktuKeluar().toLocalDate().isBefore(LocalDate.of(2026, 1, 5)))
+                .mapToLong(Tiket::getTotal)
+                .sum();
+        cek("rekap harian: jumlah transaksi cocok",
+                rekap.values().stream().mapToLong(v -> v[0]).sum() == jumlah);
+        cek("rekap harian: pendapatan cocok",
+                rekap.values().stream().mapToLong(v -> v[1]).sum() == uang);
+        cek("rekap harian: hari ini terisi", rekap.get(LocalDate.of(2026, 1, 11))[0] > 0);
     }
 
     private static void ujiSlotPenuh(Petugas admin) throws Exception {

@@ -3,9 +3,12 @@ package parkir.ui;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.util.List;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -15,6 +18,7 @@ import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.JToggleButton;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
@@ -26,18 +30,25 @@ import parkir.model.RincianBiaya;
 import parkir.model.Tiket;
 import parkir.util.Money;
 
-/** Layar kendaraan keluar: cari tiket, hitung biaya, bayar, atau batalkan. */
+/**
+ * Layar kendaraan keluar: pilih kendaraan aktif, periksa rincian biaya, lalu
+ * bayar melalui Tunai atau QRIS. Kendaraan dipilih dari daftar sehingga
+ * petugas tidak perlu mengetik nomor tiket secara manual.
+ */
 public class KeluarPanel extends JPanel implements MuatUlang {
 
     private static final long serialVersionUID = 1L;
 
     private final MainFrame frame;
 
-    private final javax.swing.JTextField txtNomor = Tema.field(16);
-    private final JButton btnCari = Tema.kedua("Cari");
+    private final JComboBox<Tiket> cbTiket = new JComboBox<>();
+    private final JButton btnMuat = Tema.kedua("Muat ulang");
+    private final JLabel lblJumlah = Tema.kecil("");
     private final JCheckBox cbHilang = new JCheckBox("Tiket hilang (dikenakan denda)");
-    private final JComboBox<MetodePembayaran> cbMetode = new JComboBox<>(MetodePembayaran.semua());
-    private final JButton btnBayar = Tema.utama("Proses Pembayaran");
+    private final JToggleButton btnTunai = Tema.pilihan("Tunai");
+    private final JToggleButton btnQris = Tema.pilihan("QRIS");
+    private final JLabel lblMetodeInfo = Tema.kecil("Uang tunai diterima di kasir.");
+    private final JButton btnBayar = Tema.utama("Konfirmasi Pembayaran");
     private final JButton btnBatal = Tema.bahaya("Batalkan Tiket");
 
     private final JLabel lblSlot = nilai("-");
@@ -52,6 +63,9 @@ public class KeluarPanel extends JPanel implements MuatUlang {
 
     private Tiket aktif;
 
+    /** Mencegah pemuatan ulang daftar memicu pemrosesan pilihan. */
+    private boolean menataDaftar;
+
     public KeluarPanel(MainFrame frame) {
         this.frame = frame;
         setOpaque(false);
@@ -63,9 +77,8 @@ public class KeluarPanel extends JPanel implements MuatUlang {
 
         add(Tema.rapatAtas(buatPanelKiri()), BorderLayout.CENTER);
         add(Tema.rapatAtas(buatPanelBayar(), 320), BorderLayout.EAST);
-        Tema.gayaCombo(cbMetode);
         pasangAksi();
-        bersihkan();
+        muatUlang();
     }
 
     private static JLabel nilai(String teks) {
@@ -85,22 +98,22 @@ public class KeluarPanel extends JPanel implements MuatUlang {
         atas.setOpaque(false);
         atas.setLayout(new BoxLayout(atas, BoxLayout.Y_AXIS));
 
-        JLabel labelNomor = Tema.labelKapital("Nomor tiket");
-        labelNomor.setAlignmentX(LEFT_ALIGNMENT);
-        atas.add(labelNomor);
+        JLabel labelTiket = Tema.labelKapital("Kendaraan yang akan keluar");
+        labelTiket.setAlignmentX(LEFT_ALIGNMENT);
+        atas.add(labelTiket);
         atas.add(Box.createVerticalStrut(5));
 
         JPanel baris = new JPanel(new BorderLayout(8, 0));
         baris.setOpaque(false);
         baris.setAlignmentX(LEFT_ALIGNMENT);
-        baris.add(txtNomor, BorderLayout.CENTER);
-        baris.add(btnCari, BorderLayout.EAST);
+        cbTiket.setMaximumRowCount(12);
+        baris.add(cbTiket, BorderLayout.CENTER);
+        baris.add(btnMuat, BorderLayout.EAST);
         atas.add(baris);
         atas.add(Box.createVerticalStrut(6));
 
-        JLabel petunjuk = Tema.kecil("Contoh: PKR-20260105-AB2C. Tekan Enter untuk mencari.");
-        petunjuk.setAlignmentX(LEFT_ALIGNMENT);
-        atas.add(petunjuk);
+        lblJumlah.setAlignmentX(LEFT_ALIGNMENT);
+        atas.add(lblJumlah);
 
         kartu.add(atas, BorderLayout.NORTH);
         kartu.add(buatDetail(), BorderLayout.CENTER);
@@ -181,35 +194,41 @@ public class KeluarPanel extends JPanel implements MuatUlang {
         kartu.add(judul);
         kartu.add(Box.createVerticalStrut(12));
 
+        JLabel labelMetode = Tema.labelKapital("Metode pembayaran");
+        labelMetode.setAlignmentX(LEFT_ALIGNMENT);
+        kartu.add(labelMetode);
+        kartu.add(Box.createVerticalStrut(6));
+
+        ButtonGroup grup = new ButtonGroup();
+        grup.add(btnTunai);
+        grup.add(btnQris);
+        btnTunai.setSelected(true);
+
+        JPanel metode = new JPanel(new GridLayout(1, 2, 8, 0));
+        metode.setOpaque(false);
+        metode.setAlignmentX(LEFT_ALIGNMENT);
+        metode.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        metode.add(btnTunai);
+        metode.add(btnQris);
+        kartu.add(metode);
+        kartu.add(Box.createVerticalStrut(7));
+
+        lblMetodeInfo.setAlignmentX(LEFT_ALIGNMENT);
+        kartu.add(lblMetodeInfo);
+        kartu.add(Box.createVerticalStrut(14));
+
         cbHilang.setOpaque(false);
         cbHilang.setAlignmentX(LEFT_ALIGNMENT);
         cbHilang.setFont(Tema.FONT_BADAN);
         kartu.add(cbHilang);
-        kartu.add(Box.createVerticalStrut(12));
-
-        cbMetode.setRenderer(new DefaultListCellRenderer() {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                    boolean terpilih, boolean fokus) {
-                super.getListCellRendererComponent(list, value, index, terpilih, fokus);
-                if (value instanceof MetodePembayaran) {
-                    setText(((MetodePembayaran) value).getLabel());
-                }
-                return this;
-            }
-        });
-        JPanel metode = Tema.berlabel("METODE PEMBAYARAN", cbMetode);
-        kartu.add(metode);
-        kartu.add(Box.createVerticalStrut(18));
+        kartu.add(Box.createVerticalStrut(16));
 
         JLabel labelTotal = Tema.labelKapital("Jumlah dibayar");
         labelTotal.setAlignmentX(LEFT_ALIGNMENT);
         kartu.add(labelTotal);
         lblTotalBayar.setAlignmentX(LEFT_ALIGNMENT);
         kartu.add(lblTotalBayar);
-        kartu.add(Box.createVerticalStrut(18));
+        kartu.add(Box.createVerticalStrut(16));
 
         btnBayar.setAlignmentX(LEFT_ALIGNMENT);
         btnBayar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
@@ -236,32 +255,71 @@ public class KeluarPanel extends JPanel implements MuatUlang {
     // ---------------------------------------------------------------- aksi
 
     private void pasangAksi() {
-        btnCari.addActionListener(e -> cari());
-        txtNomor.addActionListener(e -> cari());
+        cbTiket.setRenderer(new RenderTiket());
+        Tema.gayaCombo(cbTiket);
+        // Sedikit lebih tinggi agar sejajar dengan tombol "Muat ulang" di sebelahnya.
+        cbTiket.setBorder(new Tema.BorderBulat(null, Tema.BORDER, Tema.RADIUS_INPUT,
+                new java.awt.Insets(6, 10, 6, 4)));
+
+        cbTiket.addActionListener(e -> {
+            if (!menataDaftar) {
+                pilihTiket((Tiket) cbTiket.getSelectedItem());
+            }
+        });
+        btnMuat.addActionListener(e -> muatDaftar(aktif == null ? null : aktif.getNomorTiket()));
         cbHilang.addActionListener(e -> hitung());
+        btnTunai.addActionListener(e -> perbaruiMetode());
+        btnQris.addActionListener(e -> perbaruiMetode());
         btnBayar.addActionListener(e -> bayar());
         btnBatal.addActionListener(e -> batalkan());
     }
 
     @Override
     public void muatUlang() {
+        muatDaftar(null);
         bersihkan();
     }
 
-    private void cari() {
-        String nomor = txtNomor.getText().trim().toUpperCase();
-        if (nomor.isEmpty()) {
-            galat("Masukkan nomor tiket terlebih dahulu.");
-            return;
+    /** Mengisi dropdown dengan kendaraan yang masih berada di area parkir. */
+    private void muatDaftar(String nomorDipertahankan) {
+        try {
+            List<Tiket> daftar = frame.parkir().daftarAktif();
+            menataDaftar = true;
+            cbTiket.removeAllItems();
+            cbTiket.addItem(null);
+            Tiket pulih = null;
+            for (Tiket tiket : daftar) {
+                cbTiket.addItem(tiket);
+                if (tiket.getNomorTiket().equals(nomorDipertahankan)) {
+                    pulih = tiket;
+                }
+            }
+            menataDaftar = false;
+
+            lblJumlah.setText(daftar.isEmpty()
+                    ? "Tidak ada kendaraan di dalam area saat ini."
+                    : Tema.bersatuan(daftar.size(), "kendaraan")
+                            + " sedang parkir. Pilih satu untuk melihat rinciannya.");
+
+            if (pulih != null) {
+                cbTiket.setSelectedItem(pulih);
+            } else {
+                pilihTiket(null);
+            }
+        } catch (DataAccessException e) {
+            menataDaftar = false;
+            galat("Gagal memuat daftar kendaraan: " + e.getMessage());
         }
-        Tiket tiket = frame.parkir().cariAktif(nomor);
-        if (tiket == null) {
-            aktif = null;
-            bersihkanDetail();
-            galat("Tiket " + nomor + " tidak ditemukan atau sudah selesai.");
-            return;
-        }
+    }
+
+    private void pilihTiket(Tiket tiket) {
         aktif = tiket;
+        if (tiket == null) {
+            bersihkanDetail();
+            btnBayar.setEnabled(false);
+            btnBatal.setEnabled(false);
+            return;
+        }
         isiDetail(tiket);
         btnBayar.setEnabled(true);
         btnBatal.setEnabled(true);
@@ -280,7 +338,7 @@ public class KeluarPanel extends JPanel implements MuatUlang {
         }
         try {
             RincianBiaya rincian = frame.parkir().hitungTotal(aktif.getNomorTiket(), cbHilang.isSelected());
-            lblDurasi.setText(rincian.getDurasiJam() + " jam");
+            lblDurasi.setText(Tema.bersatuan(rincian.getDurasiJam(), "jam"));
             lblTarifDasar.setText(Money.format(rincian.getTarifDasar()));
             lblDendaOverstay.setText(Money.format(rincian.getDendaOverstay()));
             lblDendaHilang.setText(Money.format(rincian.getDendaTiketHilang()));
@@ -291,32 +349,41 @@ public class KeluarPanel extends JPanel implements MuatUlang {
         }
     }
 
+    private void perbaruiMetode() {
+        lblMetodeInfo.setText(btnQris.isSelected()
+                ? "Pindai kode QRIS pelanggan."
+                : "Uang tunai diterima di kasir.");
+    }
+
+    private MetodePembayaran metode() {
+        return MetodePembayaran.dariKode(btnQris.isSelected() ? "QRIS" : "TUNAI");
+    }
+
     private void bayar() {
         if (aktif == null) {
-            galat("Cari tiket terlebih dahulu.");
+            galat("Pilih kendaraan terlebih dahulu.");
             return;
         }
-        MetodePembayaran metode = (MetodePembayaran) cbMetode.getSelectedItem();
-        if (metode == null) {
-            galat("Pilih metode pembayaran.");
-            return;
-        }
+        MetodePembayaran metode = metode();
+        String nomor = aktif.getNomorTiket();
         try {
-            RincianBiaya rincian = frame.parkir().hitungTotal(aktif.getNomorTiket(), cbHilang.isSelected());
+            RincianBiaya rincian = frame.parkir().hitungTotal(nomor, cbHilang.isSelected());
             int pilih = JOptionPane.showConfirmDialog(this,
                     "Proses pembayaran " + Money.format(rincian.getTotal())
-                            + " via " + metode.getLabel() + "?",
+                            + " via " + metode.getLabel() + "?\n\n"
+                            + "Tiket     : " + nomor + "\n"
+                            + "Durasi    : " + Tema.bersatuan(rincian.getDurasiJam(), "jam"),
                     "Konfirmasi Pembayaran", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (pilih != JOptionPane.YES_OPTION) {
                 return;
             }
 
             Pembayaran bayar = cbHilang.isSelected()
-                    ? frame.parkir().tiketHilang(aktif.getNomorTiket(), metode, frame.getPetugas())
-                    : frame.parkir().keluar(aktif.getNomorTiket(), metode, frame.getPetugas());
+                    ? frame.parkir().tiketHilang(nomor, metode, frame.getPetugas())
+                    : frame.parkir().keluar(nomor, metode, frame.getPetugas());
 
-            tampilkanStruk(bayar, rincian, metode);
-            bersihkan();
+            tampilkanStruk(nomor, bayar, rincian, metode);
+            muatUlang();
         } catch (ValidasiException e) {
             galat(e.getMessage());
         } catch (DataAccessException e) {
@@ -324,9 +391,10 @@ public class KeluarPanel extends JPanel implements MuatUlang {
         }
     }
 
-    private void tampilkanStruk(Pembayaran bayar, RincianBiaya rincian, MetodePembayaran metode) {
+    private void tampilkanStruk(String nomor, Pembayaran bayar, RincianBiaya rincian,
+            MetodePembayaran metode) {
         JTextArea area = Tema.areaDialog("Pembayaran berhasil.\n\n"
-                + "Nomor tiket : " + (aktif == null ? "-" : aktif.getNomorTiket()) + "\n"
+                + "Nomor tiket : " + nomor + "\n"
                 + "Durasi      : " + rincian.getDurasiJam() + " jam\n"
                 + "Tarif dasar : " + Money.format(rincian.getTarifDasar()) + "\n"
                 + "Denda       : " + Money.format(rincian.getDendaOverstay() + rincian.getDendaTiketHilang()) + "\n"
@@ -338,11 +406,12 @@ public class KeluarPanel extends JPanel implements MuatUlang {
 
     private void batalkan() {
         if (aktif == null) {
-            galat("Cari tiket terlebih dahulu.");
+            galat("Pilih kendaraan terlebih dahulu.");
             return;
         }
+        String nomor = aktif.getNomorTiket();
         String alasan = JOptionPane.showInputDialog(this,
-                "Alasan pembatalan tiket " + aktif.getNomorTiket() + ":",
+                "Alasan pembatalan tiket " + nomor + ":",
                 "Batalkan Tiket", JOptionPane.WARNING_MESSAGE);
         if (alasan == null) {
             return;
@@ -352,19 +421,18 @@ public class KeluarPanel extends JPanel implements MuatUlang {
             return;
         }
         int pilih = JOptionPane.showConfirmDialog(this,
-                "Batalkan tiket " + aktif.getNomorTiket() + "?\nAlasan: " + alasan.trim(),
+                "Batalkan tiket " + nomor + "?\nAlasan: " + alasan.trim(),
                 "Konfirmasi Pembatalan", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (pilih != JOptionPane.YES_OPTION) {
             return;
         }
 
         try {
-            String nomor = aktif.getNomorTiket();
             frame.parkir().batalkan(nomor, alasan, frame.getPetugas());
             JOptionPane.showMessageDialog(this,
                     "Tiket " + nomor + " dibatalkan dan slotnya sudah dikosongkan.",
                     "Tiket Dibatalkan", JOptionPane.INFORMATION_MESSAGE);
-            bersihkan();
+            muatUlang();
         } catch (ValidasiException e) {
             galat(e.getMessage());
         } catch (DataAccessException e) {
@@ -374,12 +442,17 @@ public class KeluarPanel extends JPanel implements MuatUlang {
 
     private void bersihkan() {
         aktif = null;
-        txtNomor.setText("");
         cbHilang.setSelected(false);
+        btnTunai.setSelected(true);
+        perbaruiMetode();
         btnBayar.setEnabled(false);
         btnBatal.setEnabled(false);
+        menataDaftar = true;
+        if (cbTiket.getItemCount() > 0) {
+            cbTiket.setSelectedIndex(0);
+        }
+        menataDaftar = false;
         bersihkanDetail();
-        txtNomor.requestFocusInWindow();
     }
 
     private void bersihkanDetail() {
@@ -396,5 +469,26 @@ public class KeluarPanel extends JPanel implements MuatUlang {
 
     private void galat(String pesan) {
         JOptionPane.showMessageDialog(this, pesan, "Tidak dapat diproses", JOptionPane.WARNING_MESSAGE);
+    }
+
+    /** Menampilkan tiket dalam satu baris ringkas di dropdown. */
+    private static final class RenderTiket extends DefaultListCellRenderer {
+
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                boolean terpilih, boolean fokus) {
+            super.getListCellRendererComponent(list, value, index, terpilih, fokus);
+            if (value instanceof Tiket) {
+                Tiket tiket = (Tiket) value;
+                setText(tiket.getNomorTiket() + "   \u00B7   " + tiket.getSlot().getNomor()
+                        + "   \u00B7   " + tiket.getJenis().getLabel());
+            } else {
+                setText("Pilih kendaraan yang akan keluar");
+                setForeground(Tema.MUTED);
+            }
+            return this;
+        }
     }
 }

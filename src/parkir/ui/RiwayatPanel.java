@@ -179,7 +179,7 @@ public class RiwayatPanel extends JPanel implements MuatUlang {
                     tiket.getJenis().getLabel(),
                     Tema.waktu(tiket.getWaktuMasuk()),
                     Tema.waktu(tiket.getWaktuKeluar()),
-                    tiket.getDurasiJam() > 0 ? tiket.getDurasiJam() + " jam" : "—",
+                    tiket.getDurasiJam() > 0 ? Tema.bersatuan(tiket.getDurasiJam(), "jam") : "—",
                     tiket.getStatus() == StatusTiket.SELESAI ? Money.format(tiket.getTotal()) : "—",
                     tiket.getStatus().getLabel(),
                     tiket.getPetugasMasukNama() == null ? "—" : tiket.getPetugasMasukNama()
@@ -201,7 +201,7 @@ public class RiwayatPanel extends JPanel implements MuatUlang {
                 + "Kendaraan     : " + tiket.getJenis().getLabel() + "\n"
                 + "Masuk         : " + Tema.waktu(tiket.getWaktuMasuk()) + "\n"
                 + "Keluar        : " + Tema.waktu(tiket.getWaktuKeluar()) + "\n"
-                + "Durasi        : " + (tiket.getDurasiJam() > 0 ? tiket.getDurasiJam() + " jam" : "—") + "\n\n"
+                + "Durasi        : " + (tiket.getDurasiJam() > 0 ? Tema.bersatuan(tiket.getDurasiJam(), "jam") : "—") + "\n\n"
                 + "Tarif dasar   : " + Money.format(tiket.getTarifJamPertamaSnapshot()) + " (snapshot)\n"
                 + "Denda overstay: " + Money.format(tiket.getDendaOverstay()) + "\n"
                 + "Denda hilang  : " + Money.format(tiket.getDendaTiketHilang()) + "\n"

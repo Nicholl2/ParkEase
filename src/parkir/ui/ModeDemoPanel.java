@@ -136,7 +136,7 @@ public class ModeDemoPanel extends JPanel implements MuatUlang {
         lblSekarang.setText(Tema.waktu(Jam.sekarang()));
         lblSistem.setText("Waktu sistem saat ini: "
                 + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss"))
-                + " · offset " + Jam.getOffsetJam() + " jam");
+                + " · offset " + Tema.bersatuan(Jam.getOffsetJam(), "jam"));
         frame.segarkanWaktu();
     }
 

@@ -5,8 +5,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -269,6 +271,28 @@ public class ParkirService {
     public Map<JenisKendaraan, int[]> kapasitas() {
         try (Connection koneksi = Database.koneksi()) {
             return slotDAO.rekapKapasitas(koneksi);
+        } catch (SQLException e) {
+            throw new DataAccessException("Gagal menutup koneksi: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Pendapatan dan jumlah transaksi untuk {@code hari} hari terakhir,
+     * termasuk hari yang belum punya transaksi (nilainya nol).
+     *
+     * @return peta tanggal berurutan ke {@code long[]{jumlah transaksi, pendapatan}}
+     */
+    public Map<LocalDate, long[]> rekapHarian(int hari) {
+        int rentang = Math.max(1, hari);
+        LocalDate akhir = Jam.sekarang().toLocalDate();
+        LocalDate mulai = akhir.minusDays(rentang - 1L);
+        try (Connection koneksi = Database.koneksi()) {
+            Map<LocalDate, long[]> tersimpan = tiketDAO.rekapHarian(koneksi, mulai);
+            Map<LocalDate, long[]> hasil = new LinkedHashMap<>();
+            for (LocalDate tanggal = mulai; !tanggal.isAfter(akhir); tanggal = tanggal.plusDays(1)) {
+                hasil.put(tanggal, tersimpan.getOrDefault(tanggal, new long[] { 0, 0 }));
+            }
+            return hasil;
         } catch (SQLException e) {
             throw new DataAccessException("Gagal menutup koneksi: " + e.getMessage(), e);
         }

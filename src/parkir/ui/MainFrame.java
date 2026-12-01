@@ -143,7 +143,7 @@ public class MainFrame extends JFrame {
     private void daftarkanHalaman() {
         daftar(DASHBOARD, "Ringkasan operasional parkir hari ini.", new DashboardPanel(this));
         daftar(MASUK, "Catat kendaraan yang baru masuk dan dapatkan nomor tiket.", new MasukPanel(this), true);
-        daftar(KELUAR, "Cari tiket aktif, hitung biaya, lalu proses pembayaran.", new KeluarPanel(this), true);
+        daftar(KELUAR, "Pilih kendaraan aktif, periksa biaya, lalu proses pembayaran.", new KeluarPanel(this), true);
         daftar(RIWAYAT, "Telusuri transaksi selesai, dibatalkan, maupun yang masih aktif.", new RiwayatPanel(this));
         daftar(SLOT, "Kelola data slot parkir: tambah, ubah, dan hapus.", new SlotPanel(this));
         daftar(PETUGAS, "Kelola akun petugas dan reset password.", new PetugasPanel(this));

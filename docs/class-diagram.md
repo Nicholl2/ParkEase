@@ -247,6 +247,9 @@ classDiagram
     class PetugasPanel
     class TarifPanel
     class ModeDemoPanel
+    class Grafik
+    class Grafik.Batang
+    class Grafik.Donat
 
     class AuthService {
         +login(String, String) Petugas
@@ -261,6 +264,7 @@ classDiagram
         +daftarAktif() List~Tiket~
         +cariRiwayat(String, StatusTiket, JenisKendaraan) List~Tiket~
         +kapasitas() Map
+        +rekapHarian(int) Map
         +unduhBukti(Tiket, Path) Path
     }
 
@@ -335,6 +339,9 @@ classDiagram
     MainFrame --> AuditService
 
     DashboardPanel ..> ParkirService
+    DashboardPanel ..> Grafik
+    Grafik *-- Grafik.Batang
+    Grafik *-- Grafik.Donat
     MasukPanel ..> ParkirService
     KeluarPanel ..> ParkirService
     RiwayatPanel ..> ParkirService
