@@ -111,6 +111,13 @@ public final class Tema {
     public static final Color UNGU = new Color(0x6D28D9);
     public static final Color CYAN = new Color(0x0E7490);
     public static final Color DANGER = new Color(0xB3261E);
+
+    // Lingkaran ikon pastel untuk dialog kartu.
+    public static final Color PASTEL_HIJAU = new Color(0xE4F1EA);
+    public static final Color PASTEL_TEAL = new Color(0xE2F0F3);
+    public static final Color PASTEL_KUNING = new Color(0xFCF2DF);
+    public static final Color PASTEL_MERAH = new Color(0xFBE8E6);
+
     /** Latar baris terpilih (sage muda). */
     public static final Color SELEKSI = new Color(0xE4EFE9);
 
@@ -426,24 +433,7 @@ public final class Tema {
         return areaBungkus(teks, lebar, FONT_BADAN, TEXT_SEKUNDER);
     }
 
-    /**
-     * Badan teks untuk dialog (tiket, struk, detail transaksi).
-     *
-     * <p>Area ini transparan dan memakai warna teks primer yang sama dengan
-     * komponen lain, sehingga menyatu dengan latar dialog.</p>
-     */
-    public static javax.swing.JTextArea areaDialog(String teks) {
-        javax.swing.JTextArea area = new javax.swing.JTextArea(teks);
-        area.setEditable(false);
-        area.setFocusable(false);
-        area.setOpaque(false);
-        area.setFont(FONT_MONO);
-        area.setForeground(TEXT);
-        area.setBorder(null);
-        area.setMargin(new Insets(0, 0, 0, 0));
-        return area;
-    }
-
+    /** Area teks transparan yang membungkus kata pada lebar tertentu. */
     private static javax.swing.JTextArea areaBungkus(String teks, int lebar, Font font, Color warna) {
         javax.swing.JTextArea area = new javax.swing.JTextArea(teks);
         area.setEditable(false);

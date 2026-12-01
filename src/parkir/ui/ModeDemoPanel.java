@@ -9,7 +9,6 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.JTextArea;
@@ -144,16 +143,16 @@ public class ModeDemoPanel extends JPanel implements MuatUlang {
         int jam = ((Number) spOffset.getValue()).intValue();
         Jam.setOffsetJam(jam);
         segarkanWaktu();
-        JOptionPane.showMessageDialog(this,
-                "Waktu aplikasi dimajukan " + jam + " jam.\nSekarang: " + Tema.waktu(Jam.sekarang()),
-                "Waktu Diperbarui", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.info(this, "Waktu Diperbarui",
+                "Waktu aplikasi dimajukan " + Tema.bersatuan(jam, "jam")
+                        + ".\nSekarang: " + Tema.waktu(Jam.sekarang()));
     }
 
     private void reset() {
         Jam.setOffsetJam(0);
         spOffset.setValue(0);
         segarkanWaktu();
-        JOptionPane.showMessageDialog(this, "Waktu aplikasi kembali ke jam sistem.",
-                "Waktu Direset", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.info(this, "Waktu Direset",
+                "Waktu aplikasi kembali ke jam sistem.");
     }
 }

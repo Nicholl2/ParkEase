@@ -9,7 +9,6 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
@@ -193,7 +192,7 @@ public class PetugasPanel extends JPanel implements MuatUlang {
             galat("Isi password baru terlebih dahulu.");
             return;
         }
-        if (!DialogKonfirmasi.tanya(this, "Reset password?",
+        if (!DialogKartu.konfirmasi(this, "Reset password?",
                 "Password akun " + txtUsername.getText().trim()
                         + " akan diganti dengan password baru.",
                 "Reset")) {
@@ -215,7 +214,7 @@ public class PetugasPanel extends JPanel implements MuatUlang {
             galat("Pilih petugas yang akan dihapus.");
             return;
         }
-        if (!DialogKonfirmasi.bahaya(this, "Hapus petugas?",
+        if (!DialogKartu.bahaya(this, "Hapus petugas?",
                 "Petugas " + txtNama.getText().trim()
                         + " akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
                 "Hapus")) {
@@ -241,10 +240,10 @@ public class PetugasPanel extends JPanel implements MuatUlang {
     }
 
     private void info(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Berhasil", JOptionPane.INFORMATION_MESSAGE);
+        DialogKartu.sukses(this, "Berhasil", pesan);
     }
 
     private void galat(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Tidak dapat diproses", JOptionPane.WARNING_MESSAGE);
+        DialogKartu.galat(this, "Tidak dapat diproses", pesan);
     }
 }

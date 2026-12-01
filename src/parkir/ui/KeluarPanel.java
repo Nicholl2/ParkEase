@@ -15,7 +15,6 @@ import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JToggleButton;
@@ -368,7 +367,7 @@ public class KeluarPanel extends JPanel implements MuatUlang {
         String nomor = aktif.getNomorTiket();
         try {
             RincianBiaya rincian = frame.parkir().hitungTotal(nomor, cbHilang.isSelected());
-            boolean setuju = DialogKonfirmasi.tanya(this, "Proses pembayaran?",
+            boolean setuju = DialogKartu.konfirmasi(this, "Proses pembayaran?",
                     Money.format(rincian.getTotal()) + " via " + metode.getLabel() + ".\n"
                             + "Tiket " + nomor + " · durasi "
                             + Tema.bersatuan(rincian.getDurasiJam(), "jam") + ".",
@@ -392,15 +391,14 @@ public class KeluarPanel extends JPanel implements MuatUlang {
 
     private void tampilkanStruk(String nomor, Pembayaran bayar, RincianBiaya rincian,
             MetodePembayaran metode) {
-        JTextArea area = Tema.areaDialog("Pembayaran berhasil.\n\n"
-                + "Nomor tiket : " + nomor + "\n"
-                + "Durasi      : " + rincian.getDurasiJam() + " jam\n"
+        String baris = "Nomor tiket : " + nomor + "\n"
+                + "Durasi      : " + Tema.bersatuan(rincian.getDurasiJam(), "jam") + "\n"
                 + "Tarif dasar : " + Money.format(rincian.getTarifDasar()) + "\n"
                 + "Denda       : " + Money.format(rincian.getDendaOverstay() + rincian.getDendaTiketHilang()) + "\n"
                 + "Total       : " + Money.format(bayar.getJumlah()) + "\n"
-                + "Metode      : " + metode.getLabel() + "\n\n"
-                + "Slot sudah dikosongkan.");
-        JOptionPane.showMessageDialog(this, area, "Bukti Pembayaran", JOptionPane.INFORMATION_MESSAGE);
+                + "Metode      : " + metode.getLabel();
+        DialogKartu.rincian(this, "Bukti Pembayaran", "Pembayaran berhasil.", baris,
+                "Slot sudah dikosongkan.");
     }
 
     private void batalkan() {
@@ -409,9 +407,8 @@ public class KeluarPanel extends JPanel implements MuatUlang {
             return;
         }
         String nomor = aktif.getNomorTiket();
-        String alasan = JOptionPane.showInputDialog(this,
-                "Alasan pembatalan tiket " + nomor + ":",
-                "Batalkan Tiket", JOptionPane.WARNING_MESSAGE);
+        String alasan = DialogKartu.masukan(this, "Batalkan Tiket",
+                "Alasan pembatalan tiket " + nomor + ":", "");
         if (alasan == null) {
             return;
         }
@@ -419,7 +416,7 @@ public class KeluarPanel extends JPanel implements MuatUlang {
             galat("Alasan pembatalan wajib diisi.");
             return;
         }
-        boolean setuju = DialogKonfirmasi.bahaya(this, "Batalkan tiket?",
+        boolean setuju = DialogKartu.bahaya(this, "Batalkan tiket?",
                 "Tiket " + nomor + " akan dibatalkan dan slotnya dikosongkan.\n"
                         + "Alasan: " + alasan.trim(),
                 "Batalkan");
@@ -429,9 +426,8 @@ public class KeluarPanel extends JPanel implements MuatUlang {
 
         try {
             frame.parkir().batalkan(nomor, alasan, frame.getPetugas());
-            JOptionPane.showMessageDialog(this,
-                    "Tiket " + nomor + " dibatalkan dan slotnya sudah dikosongkan.",
-                    "Tiket Dibatalkan", JOptionPane.INFORMATION_MESSAGE);
+            DialogKartu.sukses(this, "Tiket Dibatalkan",
+                    "Tiket " + nomor + " dibatalkan dan slotnya sudah dikosongkan.");
             muatUlang();
         } catch (ValidasiException e) {
             galat(e.getMessage());
@@ -468,7 +464,7 @@ public class KeluarPanel extends JPanel implements MuatUlang {
     }
 
     private void galat(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Tidak dapat diproses", JOptionPane.WARNING_MESSAGE);
+        DialogKartu.galat(this, "Tidak dapat diproses", pesan);
     }
 
     /** Menampilkan tiket dalam satu baris ringkas di dropdown. */
