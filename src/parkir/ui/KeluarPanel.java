@@ -368,13 +368,12 @@ public class KeluarPanel extends JPanel implements MuatUlang {
         String nomor = aktif.getNomorTiket();
         try {
             RincianBiaya rincian = frame.parkir().hitungTotal(nomor, cbHilang.isSelected());
-            int pilih = JOptionPane.showConfirmDialog(this,
-                    "Proses pembayaran " + Money.format(rincian.getTotal())
-                            + " via " + metode.getLabel() + "?\n\n"
-                            + "Tiket     : " + nomor + "\n"
-                            + "Durasi    : " + Tema.bersatuan(rincian.getDurasiJam(), "jam"),
-                    "Konfirmasi Pembayaran", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-            if (pilih != JOptionPane.YES_OPTION) {
+            boolean setuju = DialogKonfirmasi.tanya(this, "Proses pembayaran?",
+                    Money.format(rincian.getTotal()) + " via " + metode.getLabel() + ".\n"
+                            + "Tiket " + nomor + " · durasi "
+                            + Tema.bersatuan(rincian.getDurasiJam(), "jam") + ".",
+                    "Bayar");
+            if (!setuju) {
                 return;
             }
 
@@ -420,10 +419,11 @@ public class KeluarPanel extends JPanel implements MuatUlang {
             galat("Alasan pembatalan wajib diisi.");
             return;
         }
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Batalkan tiket " + nomor + "?\nAlasan: " + alasan.trim(),
-                "Konfirmasi Pembatalan", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (pilih != JOptionPane.YES_OPTION) {
+        boolean setuju = DialogKonfirmasi.bahaya(this, "Batalkan tiket?",
+                "Tiket " + nomor + " akan dibatalkan dan slotnya dikosongkan.\n"
+                        + "Alasan: " + alasan.trim(),
+                "Batalkan");
+        if (!setuju) {
             return;
         }
 

@@ -220,10 +220,10 @@ public class SlotPanel extends JPanel implements MuatUlang {
             galat("Pilih slot yang akan dihapus.");
             return;
         }
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Hapus slot " + txtNomor.getText().trim().toUpperCase() + "?\nTindakan ini tidak dapat dibatalkan.",
-                "Konfirmasi Hapus Slot", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (pilih != JOptionPane.YES_OPTION) {
+        if (!DialogKonfirmasi.bahaya(this, "Hapus slot?",
+                "Slot " + txtNomor.getText().trim().toUpperCase()
+                        + " akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
+                "Hapus")) {
             return;
         }
         try {

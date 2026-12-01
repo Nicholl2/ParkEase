@@ -193,10 +193,10 @@ public class PetugasPanel extends JPanel implements MuatUlang {
             galat("Isi password baru terlebih dahulu.");
             return;
         }
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Reset password untuk " + txtUsername.getText().trim() + "?",
-                "Konfirmasi Reset Password", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (pilih != JOptionPane.YES_OPTION) {
+        if (!DialogKonfirmasi.tanya(this, "Reset password?",
+                "Password akun " + txtUsername.getText().trim()
+                        + " akan diganti dengan password baru.",
+                "Reset")) {
             return;
         }
         try {
@@ -215,10 +215,10 @@ public class PetugasPanel extends JPanel implements MuatUlang {
             galat("Pilih petugas yang akan dihapus.");
             return;
         }
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Hapus petugas " + txtNama.getText().trim() + "?\nTindakan ini tidak dapat dibatalkan.",
-                "Konfirmasi Hapus Petugas", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (pilih != JOptionPane.YES_OPTION) {
+        if (!DialogKonfirmasi.bahaya(this, "Hapus petugas?",
+                "Petugas " + txtNama.getText().trim()
+                        + " akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
+                "Hapus")) {
             return;
         }
         try {

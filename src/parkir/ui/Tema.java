@@ -562,6 +562,12 @@ public final class Tema {
                 new Color(0xB3, 0x26, 0x1E, 110), DANGER);
     }
 
+    /** Tombol utama merah pejal untuk tindakan merusak (hapus, batalkan). */
+    public static JButton bahayaPejal(String teks) {
+        return new Tombol(teks, DANGER, new Color(0x97, 0x1F, 0x19),
+                new Color(0x7C, 0x19, 0x14), null, Color.WHITE);
+    }
+
     /** Tombol pilihan untuk segmen dua opsi, mis. Tunai / QRIS. */
     public static JToggleButton pilihan(String teks) {
         return new TombolPilihan(teks);

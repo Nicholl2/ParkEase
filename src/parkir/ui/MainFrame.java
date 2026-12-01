@@ -57,7 +57,7 @@ public class MainFrame extends JFrame {
     public static final String SLOT = "Slot Parkir";
     public static final String PETUGAS = "Petugas";
     public static final String TARIF = "Tarif & Denda";
-    public static final String DEMO = "Mode Demo";
+    public static final String DEMO = "Pengontrol Waktu Sistem";
 
     private final Petugas petugas;
     private final ParkirService parkir = new ParkirService();
@@ -220,11 +220,11 @@ public class MainFrame extends JFrame {
         sidebar.add(tombolNav(TARIF, "Tarif & Denda"));
 
         sidebar.add(labelGrup("ALAT"));
-        sidebar.add(tombolNav(DEMO, "Mode Demo"));
+        sidebar.add(tombolNav(DEMO, "Pengontrol Waktu"));
 
         sidebar.add(Box.createVerticalGlue());
 
-        JLabel versi = new JLabel("v1.0 · Tugas Besar PBO");
+        JLabel versi = new JLabel("Eparking v1.0");
         versi.setFont(Tema.FONT_LABEL_KECIL);
         versi.setForeground(Tema.SIDEBAR_REDUP);
         versi.setBorder(new EmptyBorder(0, 0, 0, 8));
@@ -452,10 +452,8 @@ public class MainFrame extends JFrame {
     // ---------------------------------------------------------------- aksi
 
     private void logout() {
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Keluar dari akun " + petugas.getNama() + "?",
-                "Konfirmasi Logout", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (pilih == JOptionPane.YES_OPTION) {
+        if (DialogKonfirmasi.tanya(this, "Keluar dari akun?",
+                "Anda akan keluar dari akun " + petugas.getNama() + ".", "Keluar")) {
             timerJam.stop();
             dispose();
             new LoginFrame().setVisible(true);
@@ -463,10 +461,9 @@ public class MainFrame extends JFrame {
     }
 
     private void tutupAplikasi() {
-        int pilih = JOptionPane.showConfirmDialog(this,
-                "Tutup aplikasi Eparking?", "Konfirmasi",
-                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
-        if (pilih == JOptionPane.YES_OPTION) {
+        if (DialogKonfirmasi.tanya(this, "Tutup aplikasi?",
+                "Aplikasi Eparking akan ditutup. Pastikan semua transaksi sudah tersimpan.",
+                "Tutup")) {
             System.exit(0);
         }
     }
